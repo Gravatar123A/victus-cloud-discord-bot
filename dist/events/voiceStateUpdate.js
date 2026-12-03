@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { logger } from '../utils/logger.js';
 import { awardVoiceXp } from '../services/activityXp.js';
 import { memberStatsService } from '../services/memberStatsService.js';
+import { recordWrappedVoice } from '../services/wrappedActivity.js';
 import { j2cSettings } from '../services/j2cSettings.js';
 import { ComponentsV2 } from '../embeds/componentsV2.js';
 const sessions = new Map();
@@ -38,6 +39,7 @@ function startSession(guildId, userId) {
             return;
         void awardVoiceXp(userId, 1).catch(() => undefined);
         void memberStatsService.recordVoiceMinute(guildId, userId, 1).catch(() => undefined);
+        recordWrappedVoice(voice);
     }, 60_000);
     // Don't keep the process alive solely for this timer.
     if (typeof timer.unref === 'function')

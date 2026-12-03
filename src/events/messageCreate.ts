@@ -19,6 +19,7 @@ import { buildFinalEmbedPayload } from '../commands/embed.js';
 import { bridgeDiscordMessageToWeb } from '../services/chatBridge.js';
 import { inspectModerationMessage } from '../services/moderation.js';
 import { memberStatsService } from '../services/memberStatsService.js';
+import { recordWrappedMessage } from '../services/wrappedActivity.js';
 import { ticketTranslationService } from '../services/ticketTranslationService.js';
 import { levelSettings } from '../services/levelSettings.js';
 import { antigravityPipeline } from '../services/antigravityPipeline.js';
@@ -255,6 +256,7 @@ export const messageCreateEvent: Event = {
                 return false;
             });
             if (moderated) return;
+            recordWrappedMessage(message);
 
             // Ticket replies must not wait for counting, games, AFK, prefix commands,
             // XP, or staff AI handlers. Those paths can each do database/network IO.

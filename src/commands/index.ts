@@ -56,6 +56,8 @@ import { whitelistCommand } from './whitelist.js';
 import { communityCoinsCommand } from './community-coins.js';
 import { levelCommand } from './level.js';
 import { rankCommand } from './rank.js';
+import { wrappedCommand } from './wrapped.js';
+import { wrappedLive } from '../services/wrappedActivity.js';
 import { shareResourceCommand } from './shareResource.js';
 import { massShareResourceCommand } from './massShareResource.js';
 import { resourceApplyCommand } from './resourceApply.js';
@@ -166,6 +168,7 @@ const allCommands: Command[] = [
     communityCoinsCommand,
     levelCommand,
     rankCommand,
+    ...(wrappedLive ? [wrappedCommand] : []),
     levelChannelCommand,
     leaderboardCommand,
     invitesCommand,
