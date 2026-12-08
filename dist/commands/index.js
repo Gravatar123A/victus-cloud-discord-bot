@@ -74,6 +74,7 @@ import { statusCommand } from './status.js';
 import { setupCommand } from './setup.js';
 import { giveCommand } from './give.js';
 import { coinCommand } from './coin.js';
+import { reputationCommand, repViewCommand } from './reputation.js';
 // Viral Expansion Engine commands
 import { ownerStatsCommand } from './ownerStats.js';
 import { hostPromoCommand, freeServerCommand } from './hostPromo.js';
@@ -197,6 +198,8 @@ const allCommands = [
     unscrambleCommand,
     resourceSyncCommand,
     coinCommand,
+    reputationCommand,
+    repViewCommand,
     ...musicCommands,
 ];
 for (const command of allCommands) {

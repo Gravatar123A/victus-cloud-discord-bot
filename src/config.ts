@@ -264,6 +264,35 @@ export const config = {
         },
     },
 
+    // Reputation ("rep") system — members earn reputation for helping others
+    // (detected automatically from gratitude replies), for sustained
+    // conversation, or explicitly with /rep. Every rep pays COINS + XP to the
+    // receiver's linked Victus account, just like the r/IGCSE community bot.
+    reputation: {
+        // Master switch. Enabled by default; set REP_SYSTEM_ENABLED=false to disable.
+        enabled: process.env.REP_SYSTEM_ENABLED !== 'false',
+        // Reward delivered to the receiver for each accepted rep.
+        coinsPerRep: parseInt(process.env.REP_COINS || '20', 10),
+        xpPerRep: parseInt(process.env.REP_XP || '50', 10),
+        // Post a small "Gave +1 Rep to @user (N)" confirmation in the channel.
+        announce: process.env.REP_ANNOUNCE !== 'false',
+        // The giver must have a linked Victus account (anti-abuse / anti-alt).
+        requireLinkedGiver: process.env.REP_REQUIRE_LINKED_GIVER !== 'false',
+        // Per-giver limits.
+        giverDailyLimit: parseInt(process.env.REP_GIVER_DAILY_LIMIT || '8', 10),
+        sameTargetCooldownHours: parseInt(process.env.REP_SAME_TARGET_COOLDOWN_HOURS || '12', 10),
+        // A gratitude reply must be at least this many characters to count.
+        minReplyLength: parseInt(process.env.REP_MIN_REPLY_LENGTH || '3', 10),
+        // Sustained-conversation rep: N messages inside a rolling window earns one
+        // rep, awarded at most once per cooldown, per member, per channel.
+        conversation: {
+            enabled: process.env.REP_CONVERSATION_ENABLED !== 'false',
+            messages: parseInt(process.env.REP_CONV_MESSAGES || '12', 10),
+            windowMinutes: parseInt(process.env.REP_CONV_WINDOW_MINUTES || '20', 10),
+            cooldownMinutes: parseInt(process.env.REP_CONV_COOLDOWN_MINUTES || '180', 10),
+        },
+    },
+
     // Victus Cloud Branding
     branding: {
         name: 'Victus Cloud',

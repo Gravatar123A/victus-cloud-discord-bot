@@ -1582,6 +1582,101 @@ class SupabaseService {
     }
 
     // ============================================
+    // Reputation system (rep → COINS + XP)
+    // ============================================
+
+    /**
+     * Grant reputation reward COINS through the canonical Paymenter rail, mirror
+     * the resulting balance to Supabase, and fall back to the local wallet when
+     * Paymenter is unreachable. Idempotent on the supplied reference so retries
+     * never double-pay.
+     */
+    async grantRepCoins(userId: string, amount: number, reference: string, description = 'Reputation reward'): Promise<boolean> {
+        if (!userId || !Number.isFinite(amount) || amount <= 0) return false;
+        const profile = await this.getUserProfile(userId).catch(() => null);
+        if (!profile?.email) {
+            logger.warn(`grantRepCoins: no profile/email for user ${userId}`);
+            return false;
+        }
+        const email = String(profile.email).toLowerCase();
+        const amt = Math.round(amount);
+        try {
+            const balance = await this.mutatePaymenterCoins(email, amt, 'discord_rep', String(reference).slice(0, 191), description);
+            await this.mirrorProfileCoinsFromPaymenter(userId, balance, 'discord rep');
+            logger.info(`grantRepCoins: +${amt} COINS to ${email} (user ${userId})`);
+            return true;
+        } catch (e) {
+            logger.warn(`grantRepCoins Paymenter failed for ${userId}: ${(e as Error).message} — falling back to Supabase wallet`);
+            try {
+                if (await this.fallbackIncrementCp(userId, amt, 'rep fallback')) {
+                    logger.info(`grantRepCoins: fallback +${amt} COINS to ${email} (user ${userId})`);
+                    return true;
+                }
+            } catch (fb) {
+                logger.error(`grantRepCoins fallback failed for ${userId}: ${(fb as Error).message}`);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Atomically increment profiles.rep via the increment_rep RPC, with a
+     * read-modify-write fallback when the migration has not been applied yet.
+     * Returns the new rep total.
+     */
+    async incrementRep(userId: string, amount = 1): Promise<number> {
+        if (!userId || !Number.isFinite(amount) || amount === 0) return 0;
+        try {
+            const { data, error } = await this.client.rpc('increment_rep', { p_user_id: userId, p_amount: Math.round(amount) });
+            if (!error && data != null) {
+                const value = Array.isArray(data) ? (data[0] ?? null) : data;
+                const numeric = typeof value === 'number'
+                    ? value
+                    : (value?.rep != null ? Number(value.rep) : (value?.increment_rep != null ? Number(value.increment_rep) : null));
+                if (numeric != null && Number.isFinite(numeric)) return numeric;
+            } else if (error && error.code !== '42883' && error.code !== 'CIRCUIT_BREAKER_OPEN') {
+                logger.warn(`increment_rep rpc failed: ${error.message}`);
+            }
+        } catch {
+            // fall through to the non-RPC path
+        }
+        const profile = await this.getUserProfile(userId).catch(() => null);
+        const current = Number((profile as any)?.rep ?? 0);
+        const desired = Math.max(0, current + Math.round(amount));
+        const { error } = await this.client.from('profiles').update({ rep: desired, updated_at: new Date().toISOString() }).eq('id', userId);
+        if (error) {
+            logger.warn(`incrementRep fallback failed for ${userId}: ${error.message}`);
+            return current;
+        }
+        return desired;
+    }
+
+    /** Leaderboard of the most-reputable linked members. */
+    async getRepLeaderboard(limit = 10, offset = 0): Promise<any[]> {
+        const { data, error } = await this.client
+            .from('profiles')
+            .select('id, username, full_name, first_name, last_name, avatar_url, rep')
+            .gt('rep', 0)
+            .order('rep', { ascending: false })
+            .range(offset, offset + Math.max(0, limit) - 1);
+        if (error) {
+            logger.warn(`getRepLeaderboard failed: ${error.message}`);
+            return [];
+        }
+        return data || [];
+    }
+
+    /** 1-based rank for a given rep count (how many members have more). */
+    async getRepRank(rep: number): Promise<number | null> {
+        const { count, error } = await this.client
+            .from('profiles')
+            .select('id', { count: 'exact', head: true })
+            .gt('rep', Math.max(0, Math.floor(rep)));
+        if (error) return null;
+        return (count ?? 0) + 1;
+    }
+
+    // ============================================
     // Discord Link 100 COINS reward (join + /link, revoke on leave)
     // ============================================
 

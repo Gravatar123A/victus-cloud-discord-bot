@@ -24,6 +24,7 @@ import { ticketTranslationService } from '../services/ticketTranslationService.j
 import { levelSettings } from '../services/levelSettings.js';
 import { antigravityPipeline } from '../services/antigravityPipeline.js';
 import { afkService } from '../services/afkService.js';
+import { reputationService } from '../services/reputation.js';
 
 import { createProcessingEmbed, createResultEmbeds } from '../embeds/antigravityEmbeds.js';
 import { viralExpansionService } from '../services/viralExpansionService.js';
@@ -651,6 +652,8 @@ export const messageCreateEvent: Event = {
             if (!looksLikeCommand) {
                 void awardMessageXp(message.author.id, message.guildId ?? undefined, message.channelId).catch(() => undefined);
                 void memberStatsService.recordMessage(message.guildId!, message.author.id).catch(() => undefined);
+                // Reputation: gratitude replies crediting a helper, plus sustained-conversation reps.
+                void reputationService.handleMessage(message).catch(() => undefined);
             }
         }
 

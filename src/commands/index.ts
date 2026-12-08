@@ -76,6 +76,7 @@ import { statusCommand } from './status.js';
 import { setupCommand } from './setup.js';
 import { giveCommand } from './give.js';
 import { coinCommand } from './coin.js';
+import { reputationCommand, repViewCommand } from './reputation.js';
 
 
 
@@ -204,6 +205,8 @@ const allCommands: Command[] = [
     unscrambleCommand,
     resourceSyncCommand,
     coinCommand,
+    reputationCommand,
+    repViewCommand,
     ...musicCommands,
 ];
 
