@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, UserSelectMenuBuilder, StringSelectMenuBuilder, } from 'discord.js';
 import { whitelistSettings } from '../services/whitelistSettings.js';
 import { canManageSecurity } from '../utils/securityAuth.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 // Vivid Cyber Ice Palette
 const ICE_PALETTE = {
     frost: 0x00d2ff, // Vivid Cyan
@@ -60,7 +61,8 @@ export const whitelistCommand = {
                 .setFooter({ text: 'Victus Cloud Security Gateway' })
                 .setTimestamp();
             await interaction.editReply({
-                embeds: [unauthorizedEmbed],
+                components: [ComponentsV2.embedToContainer(unauthorizedEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -79,8 +81,8 @@ export const whitelistCommand = {
             .setMinValues(1)
             .setMaxValues(1));
         await interaction.editReply({
-            embeds: [initialEmbed],
-            components: [userSelectRow],
+            components: [ComponentsV2.embedToContainer(initialEmbed), userSelectRow],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     },
     async handleButton(interaction) {
@@ -124,8 +126,8 @@ export const whitelistCommand = {
                 .setFooter({ text: 'Victus Cloud Security Gateway', iconURL: 'https://victuscloud.com/favicon.png' })
                 .setTimestamp();
             await interaction.editReply({
-                embeds: [finalEmbed],
-                components: [],
+                components: [ComponentsV2.embedToContainer(finalEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
         else if (interaction.customId.startsWith('whitelist:remove:')) {
@@ -141,8 +143,8 @@ export const whitelistCommand = {
                 .setFooter({ text: 'Victus Cloud Security Gateway', iconURL: 'https://victuscloud.com/favicon.png' })
                 .setTimestamp();
             await interaction.editReply({
-                embeds: [removalEmbed],
-                components: [],
+                components: [ComponentsV2.embedToContainer(removalEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
     },
@@ -224,8 +226,8 @@ export const whitelistCommand = {
                 .setLabel('Remove Whitelist 🗑️')
                 .setStyle(ButtonStyle.Danger));
             await interaction.editReply({
-                embeds: [permsEmbed],
-                components: [permsSelectRow, saveButtonRow],
+                components: [ComponentsV2.embedToContainer(permsEmbed), permsSelectRow, saveButtonRow],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
         else if (interaction.customId.startsWith('whitelist:perms-select:')) {
@@ -300,8 +302,8 @@ export const whitelistCommand = {
                 .setLabel('Remove Whitelist 🗑️')
                 .setStyle(ButtonStyle.Danger));
             await interaction.editReply({
-                embeds: [permsEmbed],
-                components: [permsSelectRow, saveButtonRow],
+                components: [ComponentsV2.embedToContainer(permsEmbed), permsSelectRow, saveButtonRow],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
     },

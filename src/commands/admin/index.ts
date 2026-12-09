@@ -7,8 +7,10 @@ import {
     TextInputStyle,
     ActionRowBuilder,
     ChannelType,
+    MessageFlags,
 } from 'discord.js';
 import type { Command } from '../../types/index.js';
+import { ComponentsV2 } from '../../embeds/componentsV2.js';
 import { supabase } from '../../services/supabase.js';
 import { config } from '../../config.js';
 import {
@@ -190,7 +192,7 @@ export const adminCommand: Command = {
         if (!isAdmin) return;
 
         const subcommand = interaction.options.getSubcommand();
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral | ComponentsV2.IS_COMPONENTS_V2 });
 
         try {
             switch (subcommand) {
@@ -229,7 +231,8 @@ export const adminCommand: Command = {
             logger.error('Admin command error:', error);
             const message = error instanceof Error ? error.message : 'An error occurred while processing the command.';
             await interaction.editReply({
-                embeds: [errorEmbed('Error', message.slice(0, 3500))],
+                components: [ComponentsV2.embedToContainer(errorEmbed('Error', message.slice(0, 3500)))],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
     },
@@ -248,13 +251,16 @@ async function handleSearch(interaction: any) {
 
     if (results.length === 0) {
         await interaction.editReply({
-            embeds: [
-                createEmbed({
-                    title: '🔍 Search Results',
-                    description: `No users found matching \`${query}\``,
-                    color: 'neutral',
-                }),
+            components: [
+                ComponentsV2.embedToContainer(
+                    createEmbed({
+                        title: '🔍 Search Results',
+                        description: `No users found matching \`${query}\``,
+                        color: 'neutral',
+                    })
+                ),
             ],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
         return;
     }
@@ -286,7 +292,8 @@ async function handleSearch(interaction: any) {
 async function handleRoleSync(interaction: any) {
     const changed = await syncEntitlementRoles(interaction.client);
     await interaction.editReply({
-        embeds: [successEmbed('Entitlement Roles Synchronized', `${changed} member role assignment(s) were updated.`)],
+        components: [ComponentsV2.embedToContainer(successEmbed('Entitlement Roles Synchronized', `${changed} member role assignment(s) were updated.`))],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     });
 }
 
@@ -328,7 +335,7 @@ async function handleAnnounce(interaction: any) {
     // Post to channel if specified
     if (channel) {
         try {
-            await channel.send({ embeds: [embed] });
+            await channel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
 
             // Also save to database
             await supabase.createDiscordAnnouncement({
@@ -343,12 +350,15 @@ async function handleAnnounce(interaction: any) {
             });
 
             await interaction.editReply({
-                embeds: [
-                    successEmbed(
-                        'Announcement Posted',
-                        `Announcement has been posted to ${channel}.`
+                components: [
+                    ComponentsV2.embedToContainer(
+                        successEmbed(
+                            'Announcement Posted',
+                            `Announcement has been posted to ${channel}.`
+                        )
                     ),
                 ],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
 
             // Log audit
@@ -362,14 +372,18 @@ async function handleAnnounce(interaction: any) {
             );
         } catch (error) {
             await interaction.editReply({
-                embeds: [errorEmbed('Error', 'Failed to post announcement to channel.')],
+                components: [ComponentsV2.embedToContainer(errorEmbed('Error', 'Failed to post announcement to channel.'))],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
     } else {
         // Just preview
         await interaction.editReply({
-            content: '**Preview (not posted yet):**',
-            embeds: [embed],
+            components: [
+                ComponentsV2.text('**Preview (not posted yet):**'),
+                ComponentsV2.embedToContainer(embed),
+            ],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     }
 }
@@ -381,12 +395,15 @@ async function handleForceLink(interaction: any) {
     // TODO: Implement force link via Supabase direct insert
 
     await interaction.editReply({
-        embeds: [
-            successEmbed(
-                'Account Linked',
-                `Linked <@${discordUser.id}> to Victus Cloud user \`${userId}\``
+        components: [
+            ComponentsV2.embedToContainer(
+                successEmbed(
+                    'Account Linked',
+                    `Linked <@${discordUser.id}> to Victus Cloud user \`${userId}\``
+                )
             ),
         ],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     });
 
     await supabase.logAudit(
@@ -411,12 +428,15 @@ async function handleForceUnlink(interaction: any) {
         if (member) await removeEntitlementRoles(member);
 
         await interaction.editReply({
-            embeds: [
-                successEmbed(
-                    'Account Unlinked',
-                    `Unlinked <@${discordUser.id}> from Victus Cloud.`
+            components: [
+                ComponentsV2.embedToContainer(
+                    successEmbed(
+                        'Account Unlinked',
+                        `Unlinked <@${discordUser.id}> from Victus Cloud.`
+                    )
                 ),
             ],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
 
         await supabase.logAudit(
@@ -429,7 +449,8 @@ async function handleForceUnlink(interaction: any) {
         );
     } else {
         await interaction.editReply({
-            embeds: [warningEmbed('Not Linked', 'This user does not have a linked account.')],
+            components: [ComponentsV2.embedToContainer(warningEmbed('Not Linked', 'This user does not have a linked account.'))],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     }
 }
@@ -464,7 +485,7 @@ async function handleCredits(interaction: any) {
         ].join('\n')
     );
 
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
 
     await supabase.logAudit(
         interaction.user.id,
@@ -536,7 +557,7 @@ async function handleStats(interaction: any) {
         )
         .setTimestamp();
 
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
 }
 
 async function handleSetResourceForum(interaction: any) {
@@ -544,7 +565,8 @@ async function handleSetResourceForum(interaction: any) {
 
     if (channel.type !== ChannelType.GuildForum) {
         await interaction.editReply({
-            embeds: [errorEmbed('Invalid Channel', 'Selected channel must be a Forum Channel.')],
+            components: [ComponentsV2.embedToContainer(errorEmbed('Invalid Channel', 'Selected channel must be a Forum Channel.'))],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
         return;
     }
@@ -557,14 +579,17 @@ async function handleSetResourceForum(interaction: any) {
         : '_No tags defined on forum channel yet._';
 
     await interaction.editReply({
-        embeds: [
-            successEmbed(
-                'Resource Forum Channel Configured',
-                `Target forum channel set to ${channel}.\n\n` +
-                `**Detected Forum Channel Tags:**\n${tagList}\n\n` +
-                `Users can now run \`/share-resource\` to post resources directly into this forum channel.`
+        components: [
+            ComponentsV2.embedToContainer(
+                successEmbed(
+                    'Resource Forum Channel Configured',
+                    `Target forum channel set to ${channel}.\n\n` +
+                    `**Detected Forum Channel Tags:**\n${tagList}\n\n` +
+                    `Users can now run \`/share-resource\` to post resources directly into this forum channel.`
+                )
             ),
         ],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     });
 }
 
@@ -576,12 +601,15 @@ async function handleConfigTags(interaction: any) {
     await resourceSettings.setCategoryTagMapping(interaction.guildId, category, tags);
 
     await interaction.editReply({
-        embeds: [
-            successEmbed(
-                'Category Tag Mapping Updated',
-                `Category **${category}** will now map to tags: ${tags.map((t: string) => `\`${t}\``).join(', ')}.`
+        components: [
+            ComponentsV2.embedToContainer(
+                successEmbed(
+                    'Category Tag Mapping Updated',
+                    `Category **${category}** will now map to tags: ${tags.map((t: string) => `\`${t}\``).join(', ')}.`
+                )
             ),
         ],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     });
 }
 

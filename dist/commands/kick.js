@@ -98,7 +98,7 @@ export const kickCommand = {
             .setTitle(`👢 Kicked from ${guild.name}`)
             .setDescription(`You have been kicked from **${guild.name}**.\n\n**Reason:** ${reason}`)
             .setTimestamp();
-        await user.send({ embeds: [dmEmbed] }).catch(() => {
+        await user.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: V2 }).catch(() => {
             logger.debug(`Could not send Kick DM to ${user.tag}`);
         });
         try {
@@ -109,7 +109,7 @@ export const kickCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ User Kicked')
                     .setDescription(successMsg);
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             }
             else {
                 await interaction.reply({

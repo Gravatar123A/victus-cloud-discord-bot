@@ -1,6 +1,7 @@
-import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, } from 'discord.js';
+import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags, } from 'discord.js';
 import { supabase } from '../services/supabase.js';
 import { errorEmbed } from '../embeds/theme.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { requireAdmin } from '../middleware/requireLinked.js';
 import { logger } from '../utils/logger.js';
 import { VICTUS_COLORS } from '../types/index.js';
@@ -120,20 +121,22 @@ export const giveCommand = {
         const subcommand = interaction.options.getSubcommand();
         if (subcommand !== 'coins')
             return;
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral | ComponentsV2.IS_COMPONENTS_V2 });
         try {
             const amount = interaction.options.getNumber('amount', true);
             const rawTarget = interaction.options.getString('target', true);
             if (!Number.isFinite(amount) || amount <= 0) {
                 await interaction.editReply({
-                    embeds: [errorEmbed('Invalid amount', 'Amount must be a positive number.')],
+                    components: [ComponentsV2.embedToContainer(errorEmbed('Invalid amount', 'Amount must be a positive number.'))],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
             }
             const amt = Math.floor(amount);
             if (amt < 1 || amt > 100000) {
                 await interaction.editReply({
-                    embeds: [errorEmbed('Invalid amount', 'Amount must be between 1 and 100,000 coins.')],
+                    components: [ComponentsV2.embedToContainer(errorEmbed('Invalid amount', 'Amount must be between 1 and 100,000 coins.'))],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
             }
@@ -141,7 +144,8 @@ export const giveCommand = {
             const resolved = await resolveTarget(interaction, rawTarget);
             if (resolved.error) {
                 await interaction.editReply({
-                    embeds: [errorEmbed('Target not found', resolved.error)],
+                    components: [ComponentsV2.embedToContainer(errorEmbed('Target not found', resolved.error))],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
             }
@@ -162,7 +166,8 @@ export const giveCommand = {
             }
             if (!finalEmail && !finalUserId) {
                 await interaction.editReply({
-                    embeds: [errorEmbed('Target not found', `Could not resolve \`${rawTarget}\` to a Victus Cloud account. Use their email or make sure their Discord is linked via \`/link\`.`)],
+                    components: [ComponentsV2.embedToContainer(errorEmbed('Target not found', `Could not resolve \`${rawTarget}\` to a Victus Cloud account. Use their email or make sure their Discord is linked via \`/link\`.`))],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
             }
@@ -212,11 +217,12 @@ export const giveCommand = {
             }
             if (!success || newBalance === null) {
                 await interaction.editReply({
-                    embeds: [
-                        errorEmbed('Failed to give coins', errorMsg
+                    components: [
+                        ComponentsV2.embedToContainer(errorEmbed('Failed to give coins', errorMsg
                             ? `Paymenter error: ${errorMsg.slice(0, 1000)}`
-                            : `Could not give **${amt.toLocaleString()} coins** to ${label}. The Paymenter account may not exist or the coin service is temporarily unavailable.`),
+                            : `Could not give **${amt.toLocaleString()} coins** to ${label}. The Paymenter account may not exist or the coin service is temporarily unavailable.`)),
                     ],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
             }
@@ -235,7 +241,7 @@ export const giveCommand = {
                 iconURL: interaction.user.displayAvatarURL(),
             })
                 .setTimestamp();
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             // Log audit
             await supabase.logAudit(interaction.user.id, interaction.user.tag, 'admin_give_coins', 'paymenter_user', String(finalUserId || finalEmail || rawTarget), {
                 target: rawTarget,
@@ -257,7 +263,7 @@ export const giveCommand = {
                             `**New balance:** **${Number(newBalance).toLocaleString()} coins**\n\n` +
                             `Check your balance with \`/economy\` or on the panel at https://control.victuscloud.com/coins`)
                             .setTimestamp();
-                        await targetUser.send({ embeds: [dmEmbed] }).catch(() => null);
+                        await targetUser.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => null);
                     }
                 }
                 catch { }
@@ -268,7 +274,8 @@ export const giveCommand = {
             const message = error instanceof Error ? error.message : 'An error occurred while processing the command.';
             try {
                 await interaction.editReply({
-                    embeds: [errorEmbed('Error', message.slice(0, 3500))],
+                    components: [ComponentsV2.embedToContainer(errorEmbed('Error', message.slice(0, 3500)))],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
             }
             catch { }

@@ -7,6 +7,7 @@ import { logger } from '../utils/logger.js';
 import { config as botConfig } from '../config.js';
 import { supabase } from '../services/supabase.js';
 import { inviteService } from '../services/inviteService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 
 /**
  * If the leaving member has a PENDING invite credit, void it — they left before
@@ -85,7 +86,7 @@ export const guildMemberRemoveEvent: Event = {
                 )
                 .setTimestamp();
 
-            await (logChannel as any).send({ embeds: [embed] }).catch(() => {});
+            await (logChannel as any).send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
         } catch (error) {
             logger.error('Error executing guildMemberRemove event:', error);
         }

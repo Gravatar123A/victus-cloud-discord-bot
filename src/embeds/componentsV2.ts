@@ -8,8 +8,10 @@ import {
     ButtonBuilder,
     ButtonStyle,
     ContainerBuilder,
+    EmbedBuilder,
     MediaGalleryBuilder,
     MediaGalleryItemBuilder,
+    SectionBuilder,
     SeparatorBuilder,
     StringSelectMenuBuilder,
     TextDisplayBuilder,
@@ -52,6 +54,81 @@ export function thumbnail(imageUrl = config.branding.logo): ThumbnailBuilder {
 
 export function baseContainer(accent: number): ContainerBuilder {
     return new ContainerBuilder().setAccentColor(accent);
+}
+
+// ---------------------------------------------------------------------------
+// Section builders (Components V2)
+//
+// A SectionBuilder pairs a text block with exactly one accessory — a thumbnail
+// or a button. Use these instead of an embed thumbnail, or where a single
+// inline action should sit beside the copy it belongs to.
+// ---------------------------------------------------------------------------
+
+export function section(
+    content: string,
+    accessory?: ThumbnailBuilder | ButtonBuilder,
+): SectionBuilder {
+    const builder = new SectionBuilder().addTextDisplayComponents(text(content));
+    if (accessory instanceof ButtonBuilder) builder.setButtonAccessory(accessory);
+    else if (accessory) builder.setThumbnailAccessory(accessory);
+    return builder;
+}
+
+/** Text on the left, image on the right — the Components V2 replacement for an embed thumbnail. */
+export function sectionWithThumbnail(content: string, imageUrl: string, description = ''): SectionBuilder {
+    return new SectionBuilder()
+        .addTextDisplayComponents(text(content))
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(imageUrl).setDescription(description || 'Image'));
+}
+
+/** Text on the left, a button on the right — an inline action attached to its context. */
+export function sectionWithButton(content: string, button: ButtonBuilder): SectionBuilder {
+    return new SectionBuilder()
+        .addTextDisplayComponents(text(content))
+        .setButtonAccessory(button);
+}
+
+/**
+ * Bridge for the embed→Components V2 migration: renders a classic EmbedBuilder
+ * as a container, mapping thumbnail→Section, image→MediaGallery, fields→text
+ * blocks, footer→footer note and color→accent.
+ */
+export function embedToContainer(embed: EmbedBuilder, accentOverride?: number): ContainerBuilder {
+    const data = embed.data;
+    const accent = accentOverride ?? (typeof data.color === 'number' ? data.color : Accents.primary);
+    const container = baseContainer(accent);
+
+    const headerParts: string[] = [];
+    if (data.author?.name) headerParts.push(`-# ${data.author.name}`);
+    if (data.title) headerParts.push(`# ${data.title}`);
+    const header = headerParts.join('\n');
+    const description = data.description ?? '';
+    const top = [header, description].filter((part) => part && part.trim()).join('\n\n');
+
+    const thumbnailUrl = data.thumbnail?.url;
+    if (thumbnailUrl && top) {
+        container.addSectionComponents(
+            new SectionBuilder()
+                .addTextDisplayComponents(text(top))
+                .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnailUrl).setDescription(data.title || 'Thumbnail')),
+        );
+    } else if (top) {
+        container.addTextDisplayComponents(text(top));
+    }
+
+    for (const field of data.fields ?? []) {
+        container.addTextDisplayComponents(text(`**${field.name}**\n${field.value}`));
+    }
+
+    if (data.image?.url) {
+        container.addMediaGalleryComponents(mediaGallery(data.image.url));
+    }
+
+    if (data.footer?.text) {
+        container.addTextDisplayComponents(footerNote(data.footer.text));
+    }
+
+    return container;
 }
 
 function brandLine(label = 'VICTUS CLOUD CONNECTION') {
@@ -213,8 +290,11 @@ export function linkAccountContainer(
     );
 
     if (avatarUrl) {
-        container.addTextDisplayComponents(text(`-# Discord avatar preview`));
-        container.addMediaGalleryComponents(mediaGallery(avatarUrl));
+        container.addSectionComponents(
+            new SectionBuilder()
+                .addTextDisplayComponents(text(`-# Discord avatar preview`))
+                .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl).setDescription('Discord avatar')),
+        );
     }
 
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -507,6 +587,10 @@ export const ComponentsV2 = {
     mediaGallery,
     thumbnail,
     baseContainer,
+    section,
+    sectionWithThumbnail,
+    sectionWithButton,
+    embedToContainer,
     footerNote,
     successContainer,
     errorContainer,

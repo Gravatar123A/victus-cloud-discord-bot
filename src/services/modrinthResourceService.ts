@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { logger } from '../utils/logger.js';
 import { supabase } from './supabase.js';
 import { forumDirectoryService } from './forumDirectoryService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 
 const LOCAL_CHANNELS_PATH = join(process.cwd(), 'data', 'modrinth-channels.json');
 
@@ -464,8 +465,8 @@ class ModrinthResourceService {
                     name: threadName,
                     appliedTags: appliedTags.length > 0 ? appliedTags : undefined,
                     message: {
-                        embeds: [embed],
-                        components: [actionRow],
+                        components: [ComponentsV2.embedToContainer(embed).addActionRowComponents(actionRow)],
+                        flags: ComponentsV2.IS_COMPONENTS_V2,
                     },
                     reason: `Victus Cloud automated resource ingestion for ${item.title}`,
                 });

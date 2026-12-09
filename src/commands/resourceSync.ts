@@ -9,6 +9,7 @@ import {
     SlashCommandBuilder,
 } from 'discord.js';
 import type { Command } from '../types/index.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import {
     modrinthResourceService,
     ModrinthCategory,
@@ -277,7 +278,7 @@ export const resourceSyncCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -326,7 +327,7 @@ export const resourceSyncCommand: Command = {
                 })
                 .setTimestamp();
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -428,7 +429,7 @@ export const resourceSyncCommand: Command = {
                 })
                 .setTimestamp();
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -451,7 +452,7 @@ export const resourceSyncCommand: Command = {
                     .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                     .setTimestamp();
 
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
 
@@ -499,7 +500,7 @@ export const resourceSyncCommand: Command = {
                 })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -553,7 +554,7 @@ export const resourceSyncCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                 .setTimestamp();
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

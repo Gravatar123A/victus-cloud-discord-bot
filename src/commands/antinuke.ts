@@ -17,7 +17,15 @@ import { antiNukeSettings, AntiNukeConfig } from '../services/antiNukeSettings.j
 import { extraOwnerSettings } from '../services/extraOwnerSettings.js';
 import { canManageSecurity } from '../utils/securityAuth.js';
 import { supabase } from '../services/supabase.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
+
+/** Fold the control-panel embed + its action rows into one Components V2 container. */
+function controlPanelV2(embed: EmbedBuilder, rows: ActionRowBuilder<any>[] = []) {
+    const container = ComponentsV2.embedToContainer(embed);
+    for (const row of rows) container.addActionRowComponents(row);
+    return container;
+}
 
 // Pastel / Ice Aesthetic Palette
 const ICE_PALETTE = {
@@ -225,7 +233,8 @@ export const antinukeCommand: Command = {
                 .setTimestamp();
 
             await interaction.editReply({
-                embeds: [unauthorizedEmbed],
+                components: [ComponentsV2.embedToContainer(unauthorizedEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -239,8 +248,8 @@ export const antinukeCommand: Command = {
         const components = buildControlPanelComponents(antinukeConfig, cussFilterEnabled);
 
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     },
 
@@ -272,8 +281,8 @@ export const antinukeCommand: Command = {
             finalEmbed.setTitle('🛡️ VICTUS ANTI-NUKE SETTINGS SAVED & ARMED');
 
             await interaction.editReply({
-                embeds: [finalEmbed],
-                components: [],
+                components: [controlPanelV2(finalEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -304,8 +313,8 @@ export const antinukeCommand: Command = {
         const components = buildControlPanelComponents(updatedConfig, cussFilterEnabled);
 
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     },
 
@@ -354,8 +363,8 @@ export const antinukeCommand: Command = {
         const components = buildControlPanelComponents(currentConfig, cussFilterEnabled);
 
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     }
 };

@@ -4,6 +4,7 @@ import { antiNukeSettings } from './antiNukeSettings.js';
 import { extraOwnerSettings } from './extraOwnerSettings.js';
 import { isGrav } from '../utils/securityAuth.js';
 import { supabase } from './supabase.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 // Track executor actions to determine if they should be kicked or banned
@@ -109,7 +110,7 @@ async function sendAlert(guild: Guild, title: string, description: string, isExe
             .setTimestamp();
 
         if (targetChannel && 'send' in targetChannel) {
-            await (targetChannel as any).send({ embeds: [embed] }).catch(() => {});
+            await (targetChannel as any).send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
         }
     } catch (error) {
         logger.error('Failed to send Anti-Nuke alert:', error);

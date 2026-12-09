@@ -166,7 +166,7 @@ export const timeoutCommand: Command = {
             .setDescription(`You have been placed in timeout in **${guild.name}** for **${durationStr}**.\n\n**Reason:** ${reason}`)
             .setTimestamp();
 
-        await user.send({ embeds: [dmEmbed] }).catch(() => {
+        await user.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: V2 }).catch(() => {
             logger.debug(`Could not send Timeout DM to ${user.tag}`);
         });
 
@@ -180,7 +180,7 @@ export const timeoutCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ User Timed Out')
                     .setDescription(successMsg);
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             } else {
                 await interaction.reply({
                     components: [ComponentsV2.successContainer('Member Muted', successMsg)],

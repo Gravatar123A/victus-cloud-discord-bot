@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import type { Command } from '../types/index.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { afkService } from '../services/afkService.js';
 import { logger } from '../utils/logger.js';
 
@@ -32,7 +33,7 @@ export const afkCommand: Command = {
                 )
                 .setFooter({ text: 'You will be notified if someone mentions you.' });
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
         } catch (error) {
             logger.error('Failed to set AFK status:', error);
             await interaction.reply({ content: '❌ Failed to set your AFK status. Please try again.' });

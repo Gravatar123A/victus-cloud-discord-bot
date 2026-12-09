@@ -68,13 +68,14 @@ export async function enforceWarningThreshold(guild, target, warningCount, reaso
     }
     await warnSettings.resetWarnings(guild.id, target.id);
     await target.send({
-        embeds: [new EmbedBuilder()
+        components: [ComponentsV2.embedToContainer(new EmbedBuilder()
                 .setColor(action === 'banned' ? 0xef4444 : 0xf59e0b)
                 .setTitle(action === 'banned' ? '🚫 Victus Cloud ban' : '⏱️ Victus Cloud service suspension')
                 .setDescription(action === 'banned'
                 ? `You reached **${nextSuspensions} suspensions** in **${guild.name}** and have been banned.`
                 : `You reached 3 active warnings in **${guild.name}**. Your service access has been suspended for 24 hours.\n\nSuspensions: **${nextSuspensions}/${SUSPENSION_LIMIT}**.`)
-                .setFooter({ text: '3 warnings = suspension • 3 suspensions = ban' })],
+                .setFooter({ text: '3 warnings = suspension • 3 suspensions = ban' }))],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     }).catch(() => undefined);
     return action;
 }
@@ -109,11 +110,12 @@ async function recordAutomaticWarning(message, reason, category, deleteMessage) 
         `**Active warnings:** ${warnings.length}/${WARNING_LIMIT}`);
     const dmText = `Your message contained a blocked curse word. ${reason}`;
     await message.author.send({
-        embeds: [new EmbedBuilder()
+        components: [ComponentsV2.embedToContainer(new EmbedBuilder()
                 .setColor(0xf59e0b)
                 .setTitle('⚠️ Victus Cloud moderation warning')
                 .setDescription(`${dmText}\n\n**Warning:** ${warnings.length}/${WARNING_LIMIT}\n\n3 warnings = service suspension. 3 suspensions = ban.`)
-                .setFooter({ text: `Warning ID: ${warningId}` })],
+                .setFooter({ text: `Warning ID: ${warningId}` }))],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     }).catch(() => undefined);
     const publicDescription = `This message was removed because it violated the server conduct policy. ${reason}`;
     const notice = ComponentsV2.moderationWarningContainer('Message removed', publicDescription, message.guild.id, null);
@@ -134,6 +136,11 @@ export async function inspectModerationMessage(message) {
     // Ordinary insults and AI classifications cannot trigger automatic warnings.
     if (!message.inGuild() || message.author.bot || !message.content.trim())
         return false;
+    const content = message.content.trim().slice(0, 1800);
+    const profanity = containsProfanity(content);
+    // Most messages need no settings or database lookup at all.
+    if (!profanity.matched)
+        return false;
     const settings = await getSettings(message.guildId);
     if (!settings?.moderation_enabled)
         return false;
@@ -147,10 +154,6 @@ export async function inspectModerationMessage(message) {
         return false;
     activeChecks.add(key);
     try {
-        const content = message.content.trim().slice(0, 1800);
-        const profanity = containsProfanity(content);
-        if (!profanity.matched)
-            return false;
         const isCussImmune = await whitelistSettings.isImmune(message.guildId, message.author.id, 'cuss').catch(() => false);
         if (!isCussImmune) {
             const reason = profanity.reason || 'Profanity detected (multilingual bad-words database).';

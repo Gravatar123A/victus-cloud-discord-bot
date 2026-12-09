@@ -1,6 +1,7 @@
 import { EmbedBuilder, PermissionFlagsBits, } from 'discord.js';
 import { supabase } from './supabase.js';
 import { CoinTransactionLock } from './coinTransactionLock.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 export const DEFAULT_UNSCRAMBLE_CONFIG = {
     channelId: null,
@@ -358,7 +359,7 @@ export class UnscrambleService {
             '💬 **Goal:** Be the first person to unscramble and type the secret word in chat!')
             .setFooter({ text: 'Victus Cloud Events' })
             .setTimestamp();
-        await channel.send({ embeds: [embed] }).catch(() => { });
+        await channel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         return {
             success: true,
             message: `✅ Dedicated Unscramble channel set to <#${channel.id}> and locked until a round starts!`,
@@ -450,9 +451,12 @@ export class UnscrambleService {
             .setFooter({ text: 'Victus Cloud Events • Type the unscrambled word below!' })
             .setTimestamp();
         await channel.send({
-            content: roleMention ? `🔔 ${roleMention} A new **Unscramble The Word** game has started!` : undefined,
-            embeds: [startEmbed],
+            components: [
+                ComponentsV2.text(roleMention ? `🔔 ${roleMention} A new **Unscramble The Word** game has started!` : ''),
+                ComponentsV2.embedToContainer(startEmbed),
+            ],
             allowedMentions: pingRoleId ? { roles: [pingRoleId] } : undefined,
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         }).catch((err) => {
             logger.error('[UnscrambleService] Failed to send game start announcement:', err);
         });
@@ -487,7 +491,7 @@ export class UnscrambleService {
                 `👥 **Participants:** **${game.participants.size}**`)
                 .setFooter({ text: 'Victus Cloud Events' })
                 .setTimestamp();
-            await channel.send({ embeds: [endEmbed] }).catch(() => { });
+            await channel.send({ components: [ComponentsV2.embedToContainer(endEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
             const config = await this.get(guild.id);
             if (config.channelId === channel.id || game.wasLockedBefore) {
                 await this.lockChannel(channel, 'Unscramble game ended - relocking channel');
@@ -635,8 +639,11 @@ export class UnscrambleService {
         }
         if ('send' in message.channel) {
             await message.channel.send({
-                content: `🎊 **BRILLIANT!** <@${message.author.id}> solved it! The word was **${game.originalWord}**!`,
-                embeds: [winEmbed],
+                components: [
+                    ComponentsV2.text(`🎊 **BRILLIANT!** <@${message.author.id}> solved it! The word was **${game.originalWord}**!`),
+                    ComponentsV2.embedToContainer(winEmbed),
+                ],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             }).catch(() => { });
             const channel = message.channel;
             if (config.channelId === channel.id || game.wasLockedBefore) {
@@ -697,7 +704,7 @@ export class UnscrambleService {
             .addFields({ name: '📊 Total Guesses', value: `**${game.guessCount}**`, inline: true }, { name: '👥 Players Active', value: `**${game.participants.size}**`, inline: true })
             .setFooter({ text: manual ? 'Manual hint requested by host/staff' : 'Periodic automated hint' })
             .setTimestamp();
-        await channel.send({ embeds: [embed] }).catch(() => { });
+        await channel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         return true;
     }
     async sendAutomatedHint(guildId, channel) {

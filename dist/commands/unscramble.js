@@ -1,6 +1,7 @@
 import { isVictusStaffOrAdmin } from '../utils/staffAuth.js';
 import { ChannelType, EmbedBuilder, MessageFlags, SlashCommandBuilder, } from 'discord.js';
 import { unscrambleService, parseTimeDuration, formatDuration } from '../services/unscrambleService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 export const unscrambleCommand = {
     data: new SlashCommandBuilder()
         .setName('unscramble')
@@ -457,7 +458,7 @@ export const unscrambleCommand = {
                     inline: false,
                 });
             }
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // 9. SUBCOMMAND: LEADERBOARD
@@ -488,7 +489,7 @@ export const unscrambleCommand = {
                 iconURL: interaction.user.displayAvatarURL(),
             })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

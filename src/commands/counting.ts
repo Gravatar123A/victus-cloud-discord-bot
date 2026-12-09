@@ -11,6 +11,7 @@ import {
 } from 'discord.js';
 import type { Command } from '../types/index.js';
 import { countingService, CountingConfig } from '../services/countingService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 
 const PALETTE = {
     primary: 0x8b5cf6, // Vibrant Violet
@@ -124,7 +125,7 @@ export const countingCommand: Command = {
                     .setFooter({ text: 'Victus Cloud Counting Engine' })
                     .setTimestamp();
 
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
 
@@ -141,7 +142,7 @@ export const countingCommand: Command = {
                     .setFooter({ text: 'Victus Cloud Counting Engine' })
                     .setTimestamp();
 
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
         }
@@ -167,7 +168,7 @@ export const countingCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -186,7 +187,7 @@ export const countingCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -249,7 +250,7 @@ export const countingCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -290,7 +291,7 @@ export const countingCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

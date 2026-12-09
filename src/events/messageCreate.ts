@@ -17,7 +17,7 @@ import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { calculateLevel } from '../utils/vccrs.js';
 import { buildFinalEmbedPayload } from '../commands/embed.js';
 import { bridgeDiscordMessageToWeb } from '../services/chatBridge.js';
-import { inspectModerationMessage } from '../services/moderation.js';
+import { automodService } from '../services/automodService.js';
 import { memberStatsService } from '../services/memberStatsService.js';
 import { recordWrappedMessage } from '../services/wrappedActivity.js';
 import { ticketTranslationService } from '../services/ticketTranslationService.js';
@@ -209,7 +209,8 @@ async function handleStaffAiMessage(message: Message): Promise<void> {
         const taskText = message.content.trim() || 'Please inspect the attached file(s) and follow up.';
         const processingEmbed = createProcessingEmbed(taskText, message.author.tag, message.attachments.size > 0);
         const statusMsg = await message.reply({
-            embeds: [processingEmbed],
+            components: [ComponentsV2.embedToContainer(processingEmbed)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
             allowedMentions: { repliedUser: false },
         });
 
@@ -226,9 +227,13 @@ async function handleStaffAiMessage(message: Message): Promise<void> {
             userTag: message.author.tag,
         });
 
+        const resultContainers = embeds.map((e) => ComponentsV2.embedToContainer(e));
+        if (components.length > 0 && resultContainers.length > 0) {
+            for (const row of components) resultContainers[resultContainers.length - 1].addActionRowComponents(row);
+        }
         await statusMsg.edit({
-            embeds,
-            components,
+            components: resultContainers,
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     } catch (err: any) {
         logger.error('[StaffAI] Error handling message in staff session:', err);
@@ -252,7 +257,7 @@ export const messageCreateEvent: Event = {
         if (message.author.bot) return;
 
         if (message.inGuild()) {
-            const moderated = await inspectModerationMessage(message).catch((error) => {
+            const moderated = await automodService.inspectMessage(message).catch((error) => {
                 logger.debug(`Moderation inspection failed for ${message.id}: ${(error as Error).message}`);
                 return false;
             });
@@ -326,7 +331,7 @@ export const messageCreateEvent: Event = {
                         welcomeEmbed.addFields({ name: '📝 Mentions while you were AFK', value: 'No one mentioned you while you were away.', inline: false });
                     }
 
-                    await message.reply({ embeds: [welcomeEmbed] }).catch(() => {});
+                    await message.reply({ components: [ComponentsV2.embedToContainer(welcomeEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
                 }
             } catch (err) {
                 logger.error('Error handling sender AFK return:', err);
@@ -344,7 +349,7 @@ export const messageCreateEvent: Event = {
                             const afkEmbed = new EmbedBuilder()
                                 .setColor(0x6366f1)
                                 .setDescription(`🔍 **${mentionedUser.username}** is currently AFK: **${afkData.reason || 'AFK'}** (<t:${Math.floor(new Date(afkData.timestamp).getTime() / 1000)}:R>)`);
-                            await message.reply({ embeds: [afkEmbed] }).catch(() => {});
+                            await message.reply({ components: [ComponentsV2.embedToContainer(afkEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
 
                             // Log the mention into their AFK data
                             afkService.addMention(guildId, mentionedId, {

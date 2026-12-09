@@ -1,5 +1,6 @@
 import { Events, EmbedBuilder } from 'discord.js';
 import { auditLogSettings } from '../services/auditLogSettings.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 export const messageUpdateEvent = {
     name: Events.MessageUpdate,
@@ -31,7 +32,7 @@ export const messageUpdateEvent = {
                 .addFields({ name: 'Before', value: oldContent.slice(0, 1000) || '*Empty*' }, { name: 'After', value: newContent.slice(0, 1000) || '*Empty*' })
                 .setTimestamp()
                 .setFooter({ text: `Message ID: ${newMessage.id}` });
-            await logChannel.send({ embeds: [embed] }).catch(() => { });
+            await logChannel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         }
         catch (error) {
             logger.error('Error executing messageUpdate event:', error);

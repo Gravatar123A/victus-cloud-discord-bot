@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 import { supabase } from './supabase.js';
 import { CoinTransactionLock } from './coinTransactionLock.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 export interface GtnConfig {
@@ -349,7 +350,7 @@ export class GtnService {
             .setFooter({ text: 'Victus Cloud Events' })
             .setTimestamp();
 
-        await channel.send({ embeds: [embed] }).catch(() => {});
+        await channel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
 
         return {
             success: true,
@@ -459,9 +460,12 @@ export class GtnService {
             .setTimestamp();
 
         await channel.send({
-            content: roleMention ? `🔔 ${roleMention} A new **Guess The Number** game has started!` : undefined,
-            embeds: [startEmbed],
+            components: [
+                ComponentsV2.text(roleMention ? `🔔 ${roleMention} A new **Guess The Number** game has started!` : ''),
+                ComponentsV2.embedToContainer(startEmbed),
+            ],
             allowedMentions: pingRoleId ? { roles: [pingRoleId] } : undefined,
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         }).catch((err) => {
             logger.error('[GtnService] Failed to send game start announcement:', err);
         });
@@ -503,7 +507,7 @@ export class GtnService {
                 .setFooter({ text: 'Victus Cloud Events' })
                 .setTimestamp();
 
-            await channel.send({ embeds: [endEmbed] }).catch(() => {});
+            await channel.send({ components: [ComponentsV2.embedToContainer(endEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
 
             // Lock channel back if configured
             const config = await this.get(guild.id);
@@ -751,8 +755,11 @@ export class GtnService {
 
         if ('send' in message.channel) {
             await message.channel.send({
-                content: `🎊 **BINGO!** <@${message.author.id}> got it!`,
-                embeds: [winEmbed],
+                components: [
+                    ComponentsV2.text(`🎊 **BINGO!** <@${message.author.id}> got it!`),
+                    ComponentsV2.embedToContainer(winEmbed),
+                ],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             }).catch(() => {});
 
             // Relock channel if configured
@@ -957,7 +964,7 @@ export class GtnService {
             .setFooter({ text: manual ? 'Manual hint requested by host/staff' : 'Periodic automated hint' })
             .setTimestamp();
 
-        await channel.send({ embeds: [embed] }).catch(() => {});
+        await channel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
         return true;
     }
 
@@ -973,7 +980,7 @@ export class GtnService {
                 .setDescription(`No one has made a guess yet! Type any number between 1 and ${game.maxRange} to start narrowing down the range.`)
                 .setFooter({ text: 'Victus Cloud Events • Numbers only allowed' });
 
-            await channel.send({ embeds: [promptEmbed] }).catch(() => {});
+            await channel.send({ components: [ComponentsV2.embedToContainer(promptEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
             return;
         }
 

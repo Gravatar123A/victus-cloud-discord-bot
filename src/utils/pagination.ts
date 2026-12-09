@@ -10,6 +10,7 @@ import {
 } from 'discord.js';
 import { VICTUS_COLORS } from '../types/index.js';
 import { BOT_BANNER_URL } from '../embeds/theme.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 
 export interface PaginationOptions<T> {
     items: T[];
@@ -34,7 +35,7 @@ export async function createPagination<T>(
             .setImage(BOT_BANNER_URL)
             .setDescription('📭 No items to display.');
 
-        await interaction.editReply({ embeds: [emptyEmbed] });
+        await interaction.editReply({ components: [ComponentsV2.embedToContainer(emptyEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
         return;
     }
 
@@ -76,9 +77,11 @@ export async function createPagination<T>(
     };
 
     const embed = embedBuilder(getPageItems(currentPage), currentPage, totalPages).setImage(BOT_BANNER_URL);
+    const pageContainer = ComponentsV2.embedToContainer(embed);
+    if (totalPages > 1) pageContainer.addActionRowComponents(getButtons(currentPage));
     const message = await interaction.editReply({
-        embeds: [embed],
-        components: totalPages > 1 ? [getButtons(currentPage)] : [],
+        components: [pageContainer],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     }) as Message;
 
     if (totalPages <= 1) return;
@@ -114,9 +117,10 @@ export async function createPagination<T>(
         }
 
         const newEmbed = embedBuilder(getPageItems(currentPage), currentPage, totalPages).setImage(BOT_BANNER_URL);
+        const newContainer = ComponentsV2.embedToContainer(newEmbed).addActionRowComponents(getButtons(currentPage));
         await buttonInteraction.update({
-            embeds: [newEmbed],
-            components: [getButtons(currentPage)],
+            components: [newContainer],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     });
 

@@ -396,7 +396,7 @@ export const playCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('⏹ Stopped')
                     .setDescription('Playback stopped and the queue was cleared. 👋');
-                await interaction.update({ embeds: [embed], components: [] });
+                await interaction.update({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
                 return;
             }
             case 'previous': {

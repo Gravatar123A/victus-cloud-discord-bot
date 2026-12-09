@@ -1,6 +1,7 @@
 import { isVictusStaffOrAdmin } from '../utils/staffAuth.js';
 import { ChannelType, EmbedBuilder, MessageFlags, SlashCommandBuilder, } from 'discord.js';
 import { gtnService, parseTimeDuration, formatDuration } from '../services/gtnService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 export const gtnCommand = {
     data: new SlashCommandBuilder()
         .setName('gtn')
@@ -524,7 +525,7 @@ export const gtnCommand = {
                     inline: false,
                 });
             }
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // 9. SUBCOMMAND: LEADERBOARD
@@ -555,7 +556,7 @@ export const gtnCommand = {
                 iconURL: interaction.user.displayAvatarURL(),
             })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

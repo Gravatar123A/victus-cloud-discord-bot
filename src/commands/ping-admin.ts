@@ -13,6 +13,7 @@ import {
 import type { Command } from '../types/index.js';
 import { config } from '../config.js';
 import { supabase } from '../services/supabase.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 // Pastel / Ice Aesthetic Palette
@@ -159,7 +160,8 @@ export const pingAdminCommand: Command = {
                 .setDescription('❄️ *Gathering kernel telemetry & process diagnostics...*');
 
             const sent = await interaction.reply({
-                embeds: [initialEmbed],
+                components: [ComponentsV2.embedToContainer(initialEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
                 fetchReply: true,
             });
 
@@ -210,8 +212,8 @@ export const pingAdminCommand: Command = {
             );
 
             await interaction.editReply({
-                embeds: [diagnosticsEmbed],
-                components: [buildRefreshRow()],
+                components: [ComponentsV2.embedToContainer(diagnosticsEmbed), buildRefreshRow()],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         } catch (error) {
             logger.error('[PingAdmin] Error generating diagnostic report:', error);
@@ -220,7 +222,7 @@ export const pingAdminCommand: Command = {
                 .setTitle('❌ Diagnostic Collection Failed')
                 .setDescription('An unexpected error occurred while compiling system telemetry.');
 
-            await interaction.editReply({ embeds: [errEmbed] }).catch(() => {});
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(errEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
         }
     },
 
@@ -281,8 +283,8 @@ export const pingAdminCommand: Command = {
             );
 
             await interaction.editReply({
-                embeds: [diagnosticsEmbed],
-                components: [buildRefreshRow()],
+                components: [ComponentsV2.embedToContainer(diagnosticsEmbed), buildRefreshRow()],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         } catch (error) {
             logger.error('[PingAdmin] Error handling refresh button:', error);

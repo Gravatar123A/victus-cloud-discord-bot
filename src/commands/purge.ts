@@ -76,7 +76,7 @@ export const purgeCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ Messages Purged')
                     .setDescription(successMsg);
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             } else {
                 await interaction.reply({
                     components: [ComponentsV2.successContainer('Purged Messages', successMsg)],

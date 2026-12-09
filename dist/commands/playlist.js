@@ -50,7 +50,7 @@ export const playlistCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('☑️ Playlist Created')
                     .setDescription(`Created playlist **${escapeMd(name)}** successfully. Use \`/playlist add\` to add tracks.`);
-                await interaction.reply({ embeds: [embed], flags: EPH });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'delete') {
                 const name = interaction.options.getString('name', true).trim();
@@ -63,7 +63,7 @@ export const playlistCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('🗑️ Playlist Deleted')
                     .setDescription(`Deleted playlist **${escapeMd(name)}** successfully.`);
-                await interaction.reply({ embeds: [embed], flags: EPH });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'rename') {
                 const name = interaction.options.getString('name', true).trim();
@@ -73,7 +73,7 @@ export const playlistCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('✏️ Playlist Renamed')
                     .setDescription(`Renamed playlist **${escapeMd(name)}** to **${escapeMd(newName)}** successfully.`);
-                await interaction.reply({ embeds: [embed], flags: EPH });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'add') {
                 if (!isPrefix)
@@ -134,7 +134,7 @@ export const playlistCommand = {
                     .setDescription(isPlaylist
                     ? `Added **${tracksToAdd.length}** tracks from playlist **${escapeMd(res.playlist?.name || 'Playlist')}** to **${escapeMd(playlist.name)}**.`
                     : `Added **[${escapeMd(tracksToAdd[0].info.title)}](${tracksToAdd[0].info.uri})** to **${escapeMd(playlist.name)}**.`);
-                await interaction.editReply({ embeds: [successEmbed] });
+                await interaction.editReply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'remove') {
                 const name = interaction.options.getString('name', true).trim();
@@ -155,7 +155,7 @@ export const playlistCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('☑️ Track Removed')
                     .setDescription(`Removed **${escapeMd(removedTrack.title)}** from playlist **${escapeMd(playlist.name)}** successfully.`);
-                await interaction.reply({ embeds: [embed], flags: EPH });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'list') {
                 const playlists = await playlistService.getAll(guildId, userId);
@@ -164,7 +164,7 @@ export const playlistCommand = {
                         .setColor(0x2b2d31)
                         .setTitle('ℹ️ No Playlists')
                         .setDescription('You have not created any custom playlists yet. Use \`/playlist create <name>\` to start.');
-                    await interaction.reply({ embeds: [embed], flags: EPH });
+                    await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
                     return;
                 }
                 const listEmbed = new EmbedBuilder()
@@ -178,7 +178,7 @@ export const playlistCommand = {
                         value: `› Tracks: \`${p.tracks.length}\` | Duration: \`${formatDuration(totalDuration)}\`\n› Updated: <t:${Math.floor(new Date(p.updatedAt).getTime() / 1000)}:R>`
                     });
                 });
-                await interaction.reply({ embeds: [listEmbed], flags: EPH });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(listEmbed)], flags: EPH | ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'play') {
                 if (!isPrefix)
@@ -255,7 +255,7 @@ export const playlistCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('🎶 Playlist Queued')
                     .setDescription(`Successfully queued and loaded **${addedCount}** tracks from playlist **${escapeMd(playlist.name)}**.`);
-                await interaction.editReply({ embeds: [successEmbed] });
+                await interaction.editReply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             }
             else if (sub === 'edit') {
                 const playlists = await playlistService.getAll(guildId, userId);

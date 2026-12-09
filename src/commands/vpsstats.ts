@@ -175,7 +175,7 @@ export const vpsStatsCommand: Command = {
 
             embed.addFields({ name: 'ℹ️ System Info', value: `› OS: \`${os.platform()}\` | Arch: \`${os.arch()}\`\n› Uptime: \`${formatUptime(uptimeSec)}\`` });
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
         } else {
             await interaction.deferReply({ flags: EPH });
             const dashboard = await buildStatsDashboard();

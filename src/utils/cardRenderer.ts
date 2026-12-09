@@ -3,6 +3,25 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { logger } from './logger.js';
 
+/**
+ * Victus Cloud public palette (see the UI guidelines). These canvas cards are
+ * customer-facing, so they follow the light brand theme: white surfaces on pale
+ * lavender, near-black text, brand purple emphasis and a single warm-yellow
+ * focal accent. No glass panels, gradient text or heavy glows.
+ */
+const VC = {
+    white: '#FFFFFF',
+    lavender: '#F5F1FF',
+    ink: '#17131F',
+    purple: '#5B2ACB',
+    yellow: '#F4C84B',
+    border: '#E8E1F2',
+    muted: '#68616F',
+    faint: '#A79FB3',
+    watermark: 'rgba(91, 42, 203, 0.08)',
+    shadow: 'rgba(23, 19, 31, 0.08)',
+} as const;
+
 export interface LevelCardOptions {
     username: string;
     avatarUrl?: string | null;
@@ -108,107 +127,61 @@ function fitText(ctx: any, text: string, maxW: number, size: number, minSize: nu
     return { text: out, size: s };
 }
 
-/** Monochrome backdrop: gradient, dotted grid, diagonal sweep, corner glow and vignette. */
+/** Pale-lavender canvas that the white card panel sits on. */
 function drawCardBackdrop(ctx: any) {
-    const bgGrad = ctx.createLinearGradient(0, 0, CARD_WIDTH, CARD_HEIGHT);
-    bgGrad.addColorStop(0, '#0a0a0b');
-    bgGrad.addColorStop(0.5, '#141416');
-    bgGrad.addColorStop(1, '#08080a');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
-    for (let x = 20; x < CARD_WIDTH; x += 40) {
-        for (let y = 20; y < CARD_HEIGHT; y += 40) {
-            ctx.fillRect(x, y, 1.4, 1.4);
-        }
-    }
-
-    const sweep = ctx.createLinearGradient(0, CARD_HEIGHT, CARD_WIDTH, 0);
-    sweep.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    sweep.addColorStop(0.5, 'rgba(255, 255, 255, 0.03)');
-    sweep.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = sweep;
-    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-
-    const cornerGlow = ctx.createRadialGradient(130, 120, 8, 130, 120, 220);
-    cornerGlow.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
-    cornerGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = cornerGlow;
-    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-
-    const vignette = ctx.createRadialGradient(
-        CARD_WIDTH / 2,
-        CARD_HEIGHT / 2,
-        160,
-        CARD_WIDTH / 2,
-        CARD_HEIGHT / 2,
-        640,
-    );
-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
-    ctx.fillStyle = vignette;
+    ctx.fillStyle = VC.lavender;
     ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
 
-/** Frosted panel with an outer drop shadow and a gradient hairline border. */
-function drawGlassPanel(ctx: any) {
+/** White panel with a hairline border and a soft, restrained shadow. */
+function drawCardPanel(ctx: any) {
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-    ctx.shadowBlur = 34;
-    ctx.shadowOffsetY = 14;
+    ctx.shadowColor = VC.shadow;
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
     roundRect(ctx, CARD_PAD, CARD_PAD, CARD_INNER_W, CARD_INNER_H, CARD_RADIUS);
-    ctx.fillStyle = 'rgba(18, 18, 20, 0.97)';
+    ctx.fillStyle = VC.white;
     ctx.fill();
     ctx.restore();
 
-    const borderGrad = ctx.createLinearGradient(CARD_PAD, CARD_PAD, CARD_RIGHT, CARD_PAD + CARD_INNER_H);
-    borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
-    borderGrad.addColorStop(0.32, 'rgba(255, 255, 255, 0.08)');
-    borderGrad.addColorStop(0.72, 'rgba(255, 255, 255, 0.18)');
-    borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.45)');
     roundRect(ctx, CARD_PAD, CARD_PAD, CARD_INNER_W, CARD_INNER_H, CARD_RADIUS);
-    ctx.strokeStyle = borderGrad;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = VC.border;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 }
 
-/** Uppercase tag pill with a leading dot, drawn from its top-left corner. */
+/** Small label pill with a leading purple dot, drawn from its top-left corner. */
 function drawTagPill(ctx: any, x: number, y: number, text: string) {
     ctx.save();
     ctx.font = fontOf(11);
     const w = ctx.measureText(text).width + 34;
     roundRect(ctx, x, y, w, 25, 12.5);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.fillStyle = VC.lavender;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.strokeStyle = VC.border;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(x + 14, y + 12.5, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#ffffff';
-    ctx.shadowBlur = 8;
+    ctx.fillStyle = VC.purple;
     ctx.fill();
     ctx.restore();
 
     ctx.font = fontOf(11);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = VC.purple;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x + 24, y + 13);
     ctx.textBaseline = 'alphabetic';
 }
 
-/** Bold primary title, auto-fitted to `maxW`. */
+/** Bold near-black primary title, auto-fitted to `maxW`. */
 function drawCardTitle(ctx: any, x: number, y: number, text: string, maxW: number) {
     const fitted = fitText(ctx, text, maxW, 30, 18);
     ctx.save();
     ctx.font = fontOf(fitted.size);
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.28)';
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = VC.ink;
     ctx.textAlign = 'left';
     ctx.fillText(fitted.text, x, y);
     ctx.restore();
@@ -217,7 +190,7 @@ function drawCardTitle(ctx: any, x: number, y: number, text: string, maxW: numbe
 /** Muted one-line subtitle. */
 function drawCardSubtitle(ctx: any, x: number, y: number, text: string) {
     ctx.font = fontOf(14.5, false);
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = VC.muted;
     ctx.textAlign = 'left';
     ctx.fillText(text, x, y);
 }
@@ -225,59 +198,42 @@ function drawCardSubtitle(ctx: any, x: number, y: number, text: string) {
 /** Left / right labelled row sitting above a progress bar. */
 function drawProgressLabels(ctx: any, x: number, y: number, w: number, left: string, right: string) {
     ctx.font = fontOf(13);
-    ctx.fillStyle = '#e4e4e7';
+    ctx.fillStyle = VC.muted;
     ctx.textAlign = 'left';
     ctx.fillText(left, x, y - 10);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = VC.ink;
     ctx.fillText(right, x + w, y - 10);
     ctx.textAlign = 'left';
 }
 
-/** Horizontal progress bar with a glossy fill and a glowing leading knob. */
+/** Horizontal progress bar with a flat purple fill and a warm-yellow leading dot. */
 function drawProgressBar(ctx: any, x: number, y: number, w: number, h: number, progress: number) {
     roundRect(ctx, x, y, w, h, h / 2);
-    ctx.fillStyle = '#232326';
+    ctx.fillStyle = VC.border;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
 
     if (progress <= 0) return;
 
     const fillW = Math.max(h, (w * progress) / 100);
     ctx.save();
     roundRect(ctx, x, y, fillW, h, h / 2);
-    const fillGrad = ctx.createLinearGradient(x, 0, x + fillW, 0);
-    fillGrad.addColorStop(0, '#ffffff');
-    fillGrad.addColorStop(0.55, '#e4e4e7');
-    fillGrad.addColorStop(1, '#a1a1aa');
-    ctx.fillStyle = fillGrad;
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-    ctx.shadowBlur = 6;
+    ctx.fillStyle = VC.purple;
     ctx.fill();
 
-    // Glossy top band
+    // Sparse warm-yellow focal accent at the leading edge.
     ctx.beginPath();
-    ctx.rect(x + h / 2, y + 3, Math.max(0, fillW - h), h / 3.2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.fill();
-
-    // Leading knob
-    ctx.beginPath();
-    ctx.arc(x + fillW - h / 2, y + h / 2, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
-    ctx.shadowBlur = 9;
+    ctx.arc(x + fillW - h / 2, y + h / 2, 5, 0, Math.PI * 2);
+    ctx.fillStyle = VC.yellow;
     ctx.fill();
     ctx.restore();
 }
 
-/** Centred footer wordmark. */
+/** Centred muted footer wordmark. */
 function drawCardFooter(ctx: any, text: string) {
     ctx.font = fontOf(12, false);
-    ctx.fillStyle = '#52525b';
+    ctx.fillStyle = VC.muted;
     ctx.textAlign = 'center';
     ctx.fillText(text, CARD_WIDTH / 2, CARD_HEIGHT - 38);
     ctx.textAlign = 'left';
@@ -302,14 +258,14 @@ const LEVEL_TILE_H = 154;
 const LEVEL_TILE_GAP = 14;
 const LEVEL_TILE_W = (CARD_INNER_W - 48 - LEVEL_TILE_GAP * 2) / 3;
 
-/** Oversized, ghosted watermark anchoring the header's right side. */
+/** Oversized, ghosted level number anchoring the header's right side. */
 function drawWatermark(ctx: any, text: string, size: number, maxW: number) {
     const fitted = fitText(ctx, text, maxW, size, size * 0.6);
     ctx.save();
     ctx.font = fontOf(fitted.size);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.fillStyle = VC.watermark;
     ctx.fillText(fitted.text, CARD_RIGHT - 42, 142);
     ctx.restore();
 }
@@ -321,23 +277,11 @@ function watermarkSizeForLevel(level: number, base = 118): number {
     return base;
 }
 
-/** Ghosted brand wordmark centred along the bottom of the card. */
-function drawBottomWatermark(ctx: any, text: string) {
-    const fitted = fitText(ctx, text, 560, 64, 40);
-    ctx.save();
-    ctx.font = fontOf(fitted.size);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.fillText(fitted.text, CARD_WIDTH / 2, CARD_HEIGHT - 46);
-    ctx.restore();
-}
-
-/** Circular progress ring with a glowing leading arc. */
+/** Circular XP progress ring, purple on a pale track. */
 function drawProgressRing(ctx: any, progress: number) {
     ctx.beginPath();
     ctx.arc(RING_CX, RING_CY, RING_RADIUS, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    ctx.strokeStyle = VC.border;
     ctx.lineWidth = 6;
     ctx.stroke();
 
@@ -352,11 +296,9 @@ function drawProgressRing(ctx: any, progress: number) {
     } else {
         ctx.arc(RING_CX, RING_CY, RING_RADIUS, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * progress) / 100);
     }
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = VC.purple;
     ctx.lineWidth = 6;
     ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
-    ctx.shadowBlur = 9;
     ctx.stroke();
     ctx.restore();
 }
@@ -391,11 +333,11 @@ async function drawCircularAvatar(
             RING_CX + AVATAR_RADIUS,
             RING_CY + AVATAR_RADIUS,
         );
-        avGrad.addColorStop(0, '#2a2a2e');
-        avGrad.addColorStop(1, '#151517');
+        avGrad.addColorStop(0, VC.lavender);
+        avGrad.addColorStop(1, VC.white);
         ctx.fillStyle = avGrad;
         ctx.fillRect(RING_CX - AVATAR_RADIUS, RING_CY - AVATAR_RADIUS, AVATAR_RADIUS * 2, AVATAR_RADIUS * 2);
-        ctx.fillStyle = '#f4f4f5';
+        ctx.fillStyle = VC.purple;
         ctx.font = fontOf(40);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -405,15 +347,15 @@ async function drawCircularAvatar(
 
     ctx.beginPath();
     ctx.arc(RING_CX, RING_CY, AVATAR_RADIUS + 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = VC.border;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 }
 
-/** White pill seated on the progress ring. */
+/** Warm-yellow level badge seated on the progress ring. */
 function drawRingBadge(ctx: any, cy: number, text: string) {
     ctx.font = fontOf(13);
     const h = 26;
@@ -423,16 +365,14 @@ function drawRingBadge(ctx: any, cy: number, text: string) {
 
     ctx.save();
     roundRect(ctx, x, y, w, h, 13);
-    const badgeGrad = ctx.createLinearGradient(x, y, x, y + h);
-    badgeGrad.addColorStop(0, '#ffffff');
-    badgeGrad.addColorStop(1, '#d4d4d8');
-    ctx.fillStyle = badgeGrad;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = VC.yellow;
+    ctx.shadowColor = 'rgba(23, 19, 31, 0.12)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
     ctx.fill();
     ctx.restore();
 
-    ctx.fillStyle = '#0a0a0b';
+    ctx.fillStyle = VC.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, RING_CX, y + h / 2 + 0.5);
@@ -441,9 +381,9 @@ function drawRingBadge(ctx: any, cy: number, text: string) {
 }
 
 /**
- * Frosted stat tile: small label, large auto-fitting value, muted sub label and a
- * thin accent tick. Symbols are deliberately avoided — `muted` dims the value to
- * signal a locked / inactive state.
+ * Quiet stat tile: small muted label, large auto-fitting value, muted sub label
+ * and a thin purple accent tick. `muted` dims the value to signal a locked /
+ * inactive state.
  */
 function drawStatTile(ctx: any, x: number, label: string, value: string, sub: string, muted = false) {
     const y = LEVEL_TILE_Y;
@@ -451,61 +391,44 @@ function drawStatTile(ctx: any, x: number, label: string, value: string, sub: st
     ctx.save();
 
     roundRect(ctx, x, y, LEVEL_TILE_W, LEVEL_TILE_H, 18);
-    ctx.fillStyle = 'rgba(26, 26, 29, 0.9)';
+    ctx.fillStyle = VC.white;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.strokeStyle = VC.border;
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Top sheen
-    ctx.save();
-    roundRect(ctx, x, y, LEVEL_TILE_W, LEVEL_TILE_H, 18);
-    ctx.clip();
-    const sheen = ctx.createLinearGradient(x, y, x, y + 70);
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.055)');
-    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(x, y, LEVEL_TILE_W, 70);
-    ctx.restore();
-
-    // Accent tick
+    // Purple accent tick
     ctx.beginPath();
     ctx.moveTo(x + 24, y + 0.5);
     ctx.lineTo(x + 64, y + 0.5);
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = VC.purple;
     ctx.lineWidth = 2;
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
-    ctx.shadowBlur = 8;
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
     // Label
     ctx.font = fontOf(11);
-    ctx.fillStyle = '#71717a';
+    ctx.fillStyle = VC.muted;
     ctx.fillText(label, x + 24, y + 36);
 
     // Value
     const fitted = fitText(ctx, value, LEVEL_TILE_W - 48, 30, 15);
     ctx.font = fontOf(fitted.size);
-    ctx.fillStyle = muted ? '#a1a1aa' : '#fafafa';
-    ctx.shadowColor = muted ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.3)';
-    ctx.shadowBlur = 7;
+    ctx.fillStyle = muted ? VC.faint : VC.ink;
     ctx.fillText(fitted.text, x + 24, y + 88);
-    ctx.shadowBlur = 0;
 
     // Sub label
     ctx.font = fontOf(12.5, false);
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = VC.muted;
     ctx.fillText(sub, x + 24, y + 126);
 
     ctx.restore();
 }
 
 /**
- * Generates a clean, premium Level Up or Community Profile visual card.
+ * Generates a clean, light Victus Cloud Level Up or Community Profile card.
  */
 export async function generateLevelCardAttachment(opts: LevelCardOptions): Promise<AttachmentBuilder | null> {
     try {
@@ -519,7 +442,7 @@ export async function generateLevelCardAttachment(opts: LevelCardOptions): Promi
         const progress = clampPercent(opts.progress);
 
         drawCardBackdrop(ctx);
-        drawGlassPanel(ctx);
+        drawCardPanel(ctx);
         drawWatermark(ctx, String(opts.level), watermarkSizeForLevel(opts.level), 320);
 
         drawProgressRing(ctx, progress);
@@ -588,30 +511,51 @@ export async function generateLevelCardAttachment(opts: LevelCardOptions): Promi
 // ---------------------------------------------------------------------------
 // Battle Pass card components
 //
-// Deliberately a different composition from the level card: a squared guild
-// crest, a dedicated level block, and a milestone rail rather than stat tiles.
+// Cinematic hero composition, deliberately different from the level card:
+// full-bleed pale-lavender scene, a large framed crest, editorial type, one
+// prominent XP bar and a slim reward strip rather than stat tiles.
 // ---------------------------------------------------------------------------
 
-const BP_ICON_X = 44;
-const BP_ICON_Y = 44;
-const BP_ICON_SIZE = 108;
-const BP_ICON_RADIUS = 24;
-const BP_CONTENT_X = BP_ICON_X + BP_ICON_SIZE + 32;
-const BP_BAR_X = BP_CONTENT_X;
-const BP_BAR_Y = 162;
-const BP_BAR_H = 20;
-const BP_BAR_W = CARD_RIGHT - BP_BAR_X - 22;
-const BP_RAIL_Y = 216;
-const BP_COL_W = (CARD_INNER_W - 48) / 3;
+const BP_PAD = 44;
+const BP_CREST_X = 48;
+const BP_CREST_Y = 92;
+const BP_CREST_SIZE = 168;
+const BP_CREST_RADIUS = 26;
+const BP_CREST_FRAME = 8;
+const BP_CONTENT_X = BP_CREST_X + BP_CREST_SIZE + 42;
+const BP_RIGHT = CARD_WIDTH - BP_PAD;
+const BP_COL_W = BP_RIGHT - BP_CONTENT_X;
+const BP_BAR_Y = 236;
+const BP_BAR_H = 22;
+const BP_STRIP_X = 44;
+const BP_STRIP_Y = 296;
+const BP_STRIP_W = CARD_WIDTH - BP_STRIP_X * 2;
+const BP_STRIP_H = 86;
 
 interface BattlePassMilestone {
     level: number;
     perk: string;
     unlocked: boolean;
+    next: boolean;
 }
 
-/** Squared guild crest, clipped with a hairline frame. */
-async function drawGuildCrest(
+/** Full-bleed pale-lavender scene with a soft light pool behind the crest. */
+function drawBattlePassBackdrop(ctx: any) {
+    ctx.fillStyle = VC.lavender;
+    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+    const cx = BP_CREST_X + BP_CREST_SIZE / 2;
+    const cy = BP_CREST_Y + BP_CREST_SIZE / 2;
+    const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 340);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+    glow.addColorStop(0.55, 'rgba(255, 255, 255, 0.35)');
+    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+}
+
+/** Large hero crest: a white frame holding the guild icon or a purple monogram. */
+async function drawBattlePassCrest(
     ctx: any,
     loadImage: (url: string) => Promise<any>,
     imageUrl: string | null | undefined,
@@ -626,123 +570,133 @@ async function drawGuildCrest(
         }
     }
 
+    const fx = BP_CREST_X - BP_CREST_FRAME;
+    const fy = BP_CREST_Y - BP_CREST_FRAME;
+    const fs = BP_CREST_SIZE + BP_CREST_FRAME * 2;
+
     ctx.save();
-    roundRect(ctx, BP_ICON_X, BP_ICON_Y, BP_ICON_SIZE, BP_ICON_SIZE, BP_ICON_RADIUS);
+    ctx.shadowColor = 'rgba(23, 19, 31, 0.10)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 12;
+    roundRect(ctx, fx, fy, fs, fs, BP_CREST_RADIUS + 2);
+    ctx.fillStyle = VC.white;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRect(ctx, BP_CREST_X, BP_CREST_Y, BP_CREST_SIZE, BP_CREST_SIZE, BP_CREST_RADIUS);
     ctx.clip();
     if (img) {
-        ctx.drawImage(img, BP_ICON_X, BP_ICON_Y, BP_ICON_SIZE, BP_ICON_SIZE);
+        ctx.drawImage(img, BP_CREST_X, BP_CREST_Y, BP_CREST_SIZE, BP_CREST_SIZE);
     } else {
-        const grad = ctx.createLinearGradient(BP_ICON_X, BP_ICON_Y, BP_ICON_X + BP_ICON_SIZE, BP_ICON_Y + BP_ICON_SIZE);
-        grad.addColorStop(0, '#2a2a2e');
-        grad.addColorStop(1, '#151517');
+        const grad = ctx.createLinearGradient(BP_CREST_X, BP_CREST_Y, BP_CREST_X + BP_CREST_SIZE, BP_CREST_Y + BP_CREST_SIZE);
+        grad.addColorStop(0, VC.lavender);
+        grad.addColorStop(1, VC.white);
         ctx.fillStyle = grad;
-        ctx.fillRect(BP_ICON_X, BP_ICON_Y, BP_ICON_SIZE, BP_ICON_SIZE);
-        ctx.fillStyle = '#f4f4f5';
-        ctx.font = fontOf(40);
+        ctx.fillRect(BP_CREST_X, BP_CREST_Y, BP_CREST_SIZE, BP_CREST_SIZE);
+        ctx.fillStyle = VC.purple;
+        ctx.font = fontOf(56);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(initials.slice(0, 2).toUpperCase(), BP_ICON_X + BP_ICON_SIZE / 2, BP_ICON_Y + BP_ICON_SIZE / 2 + 1);
+        ctx.fillText(initials.slice(0, 2).toUpperCase(), BP_CREST_X + BP_CREST_SIZE / 2, BP_CREST_Y + BP_CREST_SIZE / 2 + 1);
     }
     ctx.restore();
 
-    roundRect(ctx, BP_ICON_X, BP_ICON_Y, BP_ICON_SIZE, BP_ICON_SIZE, BP_ICON_RADIUS);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 1.4;
+    roundRect(ctx, fx, fy, fs, fs, BP_CREST_RADIUS + 2);
+    ctx.strokeStyle = VC.border;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 }
 
-/**
- * Milestone rail: nodes joined by a track that fills up to the furthest unlocked
- * perk, with the perk's name and status stacked beneath each node.
- */
-function drawMilestoneRail(ctx: any, milestones: BattlePassMilestone[], currentLevel: number) {
-    const centers = milestones.map((_, i) => LEVEL_TILE_X + BP_COL_W * (i + 0.5));
-    const first = centers[0];
-    const last = centers[centers.length - 1];
+/** Warm-yellow level badge seated over the crest. */
+function drawLevelBadge(ctx: any, cx: number, cy: number, text: string) {
+    ctx.font = fontOf(15);
+    const h = 32;
+    const w = Math.max(96, ctx.measureText(text).width + 34);
+    const x = cx - w / 2;
+    const y = cy - h / 2;
 
-    // Base track
-    ctx.beginPath();
-    ctx.moveTo(first, BP_RAIL_Y);
-    ctx.lineTo(last, BP_RAIL_Y);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.save();
+    roundRect(ctx, x, y, w, h, h / 2);
+    ctx.fillStyle = VC.yellow;
+    ctx.shadowColor = 'rgba(23, 19, 31, 0.14)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    ctx.fill();
+    ctx.restore();
 
-    // Completed portion
-    let reached = -1;
-    milestones.forEach((m, i) => {
-        if (m.unlocked) reached = i;
-    });
-    if (reached >= 0) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(first, BP_RAIL_Y);
-        ctx.lineTo(centers[reached], BP_RAIL_Y);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-        ctx.shadowBlur = 8;
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    milestones.forEach((m, i) => {
-        const cx = centers[i];
-
-        // Node
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, BP_RAIL_Y, 10, 0, Math.PI * 2);
-        if (m.unlocked) {
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(255, 255, 255, 0.6)';
-            ctx.shadowBlur = 12;
-            ctx.fill();
-        } else {
-            ctx.fillStyle = '#141416';
-            ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-
-        // Milestone level
-        ctx.font = fontOf(11);
-        ctx.fillStyle = '#71717a';
-        ctx.fillText(`LEVEL ${m.level}`, cx, BP_RAIL_Y + 40);
-
-        // Perk
-        const fitted = fitText(ctx, m.perk, BP_COL_W - 40, 26, 15);
-        ctx.font = fontOf(fitted.size);
-        ctx.fillStyle = m.unlocked ? '#fafafa' : '#a1a1aa';
-        ctx.shadowColor = m.unlocked ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0)';
-        ctx.shadowBlur = m.unlocked ? 7 : 0;
-        ctx.fillText(fitted.text, cx, BP_RAIL_Y + 78);
-        ctx.shadowBlur = 0;
-
-        // Status
-        ctx.font = fontOf(12.5, false);
-        ctx.fillStyle = m.unlocked ? '#d4d4d8' : '#71717a';
-        ctx.fillText(
-            m.unlocked ? 'Active perk' : `Progress ${Math.min(currentLevel, m.level)} / ${m.level}`,
-            cx,
-            BP_RAIL_Y + 108,
-        );
-    });
-
+    ctx.fillStyle = VC.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, y + h / 2 + 1);
+    ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 }
 
 /**
- * Generates a clean, premium Server Battle Pass visual card.
+ * Slim reward strip: one row of reward gates across the bottom. The upcoming
+ * reward gets a warm-yellow focal cell; unlocked perks read purple, locked ones
+ * sit muted.
+ */
+function drawRewardStrip(ctx: any, milestones: BattlePassMilestone[]) {
+    const colW = BP_STRIP_W / milestones.length;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(23, 19, 31, 0.06)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+    roundRect(ctx, BP_STRIP_X, BP_STRIP_Y, BP_STRIP_W, BP_STRIP_H, 20);
+    ctx.fillStyle = VC.white;
+    ctx.fill();
+    ctx.restore();
+
+    milestones.forEach((m, i) => {
+        const cx0 = BP_STRIP_X + colW * i;
+
+        if (m.next) {
+            roundRect(ctx, cx0 + 7, BP_STRIP_Y + 7, colW - 14, BP_STRIP_H - 14, 14);
+            ctx.fillStyle = '#FFF6DD';
+            ctx.fill();
+            ctx.strokeStyle = VC.yellow;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        if (i > 0) {
+            ctx.beginPath();
+            ctx.moveTo(cx0, BP_STRIP_Y + 18);
+            ctx.lineTo(cx0, BP_STRIP_Y + BP_STRIP_H - 18);
+            ctx.strokeStyle = VC.border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+
+        const tx = cx0 + 26;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        const status = m.next ? 'NEXT UP' : m.unlocked ? 'UNLOCKED' : 'LOCKED';
+        ctx.font = fontOf(12.5);
+        ctx.fillStyle = m.next ? VC.ink : m.unlocked ? VC.purple : VC.muted;
+        ctx.fillText(`LEVEL ${m.level}  ·  ${status}`, tx, BP_STRIP_Y + 32);
+
+        const fitted = fitText(ctx, m.perk, colW - 52, 25, 15);
+        ctx.font = fontOf(fitted.size);
+        ctx.fillStyle = m.unlocked || m.next ? VC.ink : VC.muted;
+        ctx.fillText(fitted.text, tx, BP_STRIP_Y + 66);
+    });
+
+    roundRect(ctx, BP_STRIP_X, BP_STRIP_Y, BP_STRIP_W, BP_STRIP_H, 20);
+    ctx.strokeStyle = VC.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+}
+
+/**
+ * Generates a clean, light Victus Cloud Server Battle Pass card.
  */
 export async function generateBattlePassCardAttachment(opts: BattlePassCardOptions): Promise<AttachmentBuilder | null> {
     try {
@@ -758,43 +712,49 @@ export async function generateBattlePassCardAttachment(opts: BattlePassCardOptio
         const diffXp = Math.max(1, nextLvlXp - prevLvlXp);
         const progress = clampPercent(opts.progressPercent ?? Math.round((progXp / diffXp) * 100));
 
-        drawCardBackdrop(ctx);
-        drawGlassPanel(ctx);
-        drawWatermark(ctx, String(opts.level), watermarkSizeForLevel(opts.level, 140), 320);
+        drawBattlePassBackdrop(ctx);
 
-        await drawGuildCrest(ctx, loadImage, opts.guildIconUrl, opts.guildName);
+        await drawBattlePassCrest(ctx, loadImage, opts.guildIconUrl, opts.guildName);
+        drawLevelBadge(ctx, BP_CREST_X + BP_CREST_SIZE / 2, BP_CREST_Y + BP_CREST_SIZE, `LEVEL ${opts.level}`);
 
         drawTagPill(
             ctx,
             BP_CONTENT_X,
-            48,
+            58,
             opts.mode === 'levelup' ? 'BATTLE PASS LEVEL UP' : 'SERVER BATTLE PASS',
         );
-        drawCardTitle(ctx, BP_CONTENT_X, 104, opts.guildName, 470);
-        drawCardSubtitle(ctx, BP_CONTENT_X, 128, 'Community XP from chat, mining & invites');
+        drawCardTitle(ctx, BP_CONTENT_X, 146, opts.guildName, BP_COL_W);
+        drawCardSubtitle(ctx, BP_CONTENT_X, 182, 'Community XP from chat, mining & invites');
 
         drawProgressLabels(
             ctx,
-            BP_BAR_X,
+            BP_CONTENT_X,
             BP_BAR_Y,
-            BP_BAR_W,
+            BP_COL_W,
             `TOTAL SERVER XP: ${opts.totalXp.toLocaleString()}`,
             `${Math.max(0, diffXp - progXp).toLocaleString()} XP TO LEVEL ${opts.level + 1} · ${Math.round(progress)}%`,
         );
-        drawProgressBar(ctx, BP_BAR_X, BP_BAR_Y, BP_BAR_W, BP_BAR_H, progress);
+        drawProgressBar(ctx, BP_CONTENT_X, BP_BAR_Y, BP_COL_W, BP_BAR_H, progress);
 
-        drawMilestoneRail(
-            ctx,
-            [
-                { level: 5, perk: '+1GB RAM', unlocked: Boolean(opts.ramUnlocked) || opts.level >= 5 },
-                { level: 10, perk: 'SUBDOMAIN', unlocked: Boolean(opts.subdomainUnlocked) || opts.level >= 10 },
-                { level: 20, perk: 'VPS NODE', unlocked: opts.level >= 20 },
-            ],
-            opts.level,
-        );
+        // Coin milestones: 500 coins at level 5, then +500 every 5 levels
+        // (L5 = 500, L10 = 1,000, L15 = 1,500, ...). The strip rolls forward,
+        // showing the next three tiers from the guild's current level.
+        const tierStep = 5;
+        const firstTier = (Math.floor(opts.level / tierStep) + 1) * tierStep;
+        const milestones: BattlePassMilestone[] = [0, 1, 2].map((i) => {
+            const tier = firstTier + i * tierStep;
+            const coins = (tier / tierStep) * 500;
+            return {
+                level: tier,
+                perk: `${coins.toLocaleString()} COINS`,
+                unlocked: opts.level >= tier,
+                next: i === 0,
+            };
+        });
 
-        drawBottomWatermark(ctx, 'VICTUS CLOUD');
-        drawCardFooter(ctx, 'Free Server RAM & Subdomain Hosting Rewards  ·  victuscloud.com');
+        drawRewardStrip(ctx, milestones);
+
+        drawCardFooter(ctx, 'Victus Cloud  ·  Community battle pass rewards  ·  victuscloud.com');
 
         const buffer = await canvas.encode('png');
         return new AttachmentBuilder(buffer, { name: 'battle_pass_card.png' });

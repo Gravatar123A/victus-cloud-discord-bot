@@ -3,6 +3,14 @@ import { antiNukeSettings } from '../services/antiNukeSettings.js';
 import { extraOwnerSettings } from '../services/extraOwnerSettings.js';
 import { canManageSecurity } from '../utils/securityAuth.js';
 import { supabase } from '../services/supabase.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
+/** Fold the control-panel embed + its action rows into one Components V2 container. */
+function controlPanelV2(embed, rows = []) {
+    const container = ComponentsV2.embedToContainer(embed);
+    for (const row of rows)
+        container.addActionRowComponents(row);
+    return container;
+}
 // Pastel / Ice Aesthetic Palette
 const ICE_PALETTE = {
     frost: 0x00d2ff, // Vivid Cyan
@@ -189,7 +197,8 @@ export const antinukeCommand = {
                 .setFooter({ text: 'Victus Cloud Security Gateway' })
                 .setTimestamp();
             await interaction.editReply({
-                embeds: [unauthorizedEmbed],
+                components: [ComponentsV2.embedToContainer(unauthorizedEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -200,8 +209,8 @@ export const antinukeCommand = {
         const embed = await buildControlPanelEmbed(antinukeConfig, cussFilterEnabled, interaction.guild, auth.isGrav);
         const components = buildControlPanelComponents(antinukeConfig, cussFilterEnabled);
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     },
     async handleButton(interaction) {
@@ -227,8 +236,8 @@ export const antinukeCommand = {
             const finalEmbed = await buildControlPanelEmbed(antinukeConfig, cussFilterEnabled, interaction.guild, auth.isGrav);
             finalEmbed.setTitle('🛡️ VICTUS ANTI-NUKE SETTINGS SAVED & ARMED');
             await interaction.editReply({
-                embeds: [finalEmbed],
-                components: [],
+                components: [controlPanelV2(finalEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -256,8 +265,8 @@ export const antinukeCommand = {
         const embed = await buildControlPanelEmbed(updatedConfig, cussFilterEnabled, interaction.guild, auth.isGrav);
         const components = buildControlPanelComponents(updatedConfig, cussFilterEnabled);
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     },
     async handleSelectMenu(interaction) {
@@ -298,8 +307,8 @@ export const antinukeCommand = {
         const embed = await buildControlPanelEmbed(currentConfig, cussFilterEnabled, interaction.guild, auth.isGrav);
         const components = buildControlPanelComponents(currentConfig, cussFilterEnabled);
         await interaction.editReply({
-            embeds: [embed],
-            components,
+            components: [controlPanelV2(embed, components)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
     }
 };

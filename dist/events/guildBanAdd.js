@@ -1,6 +1,7 @@
 import { Events, EmbedBuilder } from 'discord.js';
 import { auditLogSettings } from '../services/auditLogSettings.js';
 import { antiNukeService } from '../services/antiNukeService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 export const guildBanAddEvent = {
     name: Events.GuildBanAdd,
@@ -29,7 +30,7 @@ export const guildBanAddEvent = {
                 .setDescription(`**User:** <@${ban.user.id}> (${ban.user.username})\n**ID:** \`${ban.user.id}\``)
                 .addFields({ name: 'Reason', value: reason })
                 .setTimestamp();
-            await logChannel.send({ embeds: [embed] }).catch(() => { });
+            await logChannel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         }
         catch (error) {
             logger.error('Error executing guildBanAdd event:', error);

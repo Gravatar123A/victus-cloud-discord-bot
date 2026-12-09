@@ -45,7 +45,7 @@ export const unbanCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ User Unbanned')
                     .setDescription(successMsg);
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             }
             else {
                 await interaction.reply({

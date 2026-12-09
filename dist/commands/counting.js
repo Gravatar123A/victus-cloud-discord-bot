@@ -1,5 +1,6 @@
 import { ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, } from 'discord.js';
 import { countingService } from '../services/countingService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 const PALETTE = {
     primary: 0x8b5cf6, // Vibrant Violet
     success: 0x10b981, // Emerald Green
@@ -82,7 +83,7 @@ export const countingCommand = {
                     `› **Wrong Emoji:** ${updated.wrongEmoji}`)
                     .setFooter({ text: 'Victus Cloud Counting Engine' })
                     .setTimestamp();
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
             if (subCommand === 'remove') {
@@ -96,7 +97,7 @@ export const countingCommand = {
                     .setDescription('The counting channel binding has been removed and counting is now paused.')
                     .setFooter({ text: 'Victus Cloud Counting Engine' })
                     .setTimestamp();
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
         }
@@ -116,7 +117,7 @@ export const countingCommand = {
                 `› **All-Time High Score:** \`${updated.highestScore}\``)
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // 3. /counting disable
@@ -130,7 +131,7 @@ export const countingCommand = {
                 `Current progress (\`${updated.currentNumber}\`) and high score (\`${updated.highestScore}\`) remain saved.`)
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // 4. /counting config
@@ -182,7 +183,7 @@ export const countingCommand = {
             })
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // 5. /counting status
@@ -211,7 +212,7 @@ export const countingCommand = {
             })
                 .setFooter({ text: 'Victus Cloud Counting Engine' })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

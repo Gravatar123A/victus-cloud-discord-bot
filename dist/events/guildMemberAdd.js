@@ -9,6 +9,8 @@ import { config } from '../config.js';
 import { supabase } from '../services/supabase.js';
 import { getGuildInvites, setGuildInvites } from '../services/inviteCache.js';
 import { inviteService } from '../services/inviteService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
+import { automodService } from '../services/automodService.js';
 import { syncEntitlementRoles } from '../services/entitlementRoles.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
@@ -135,6 +137,8 @@ export const guildMemberAddEvent = {
             logger.error('Error during invite attribution:', error);
         });
         inviteService.invalidateCache(member.guild.id);
+        // Auto moderation: account-age gate + raid detection (self-guarded).
+        void automodService.handleJoin(member);
         try {
             // Send welcome DM to new member
             const dmContainer = NotificationTemplates.welcomeDM(member.user.username);
@@ -181,7 +185,7 @@ export const guildMemberAddEvent = {
                         .setDescription(`**User:** <@${member.user.id}> (${member.user.username})\n**ID:** \`${member.user.id}\``)
                         .addFields({ name: 'Account Creation Date', value: accountAge })
                         .setTimestamp();
-                    await logChannel.send({ embeds: [embed] }).catch(() => { });
+                    await logChannel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
                 }
             }
         }

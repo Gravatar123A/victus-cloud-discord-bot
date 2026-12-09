@@ -2,6 +2,7 @@ import { Events, EmbedBuilder } from 'discord.js';
 import type { Message } from 'discord.js';
 import type { Event } from '../types/index.js';
 import { auditLogSettings } from '../services/auditLogSettings.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 export const messageDeleteEvent: Event = {
@@ -33,7 +34,7 @@ export const messageDeleteEvent: Event = {
                 .setTimestamp()
                 .setFooter({ text: `Message ID: ${message.id}` });
 
-            await (logChannel as any).send({ embeds: [embed] }).catch(() => {});
+            await (logChannel as any).send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
         } catch (error) {
             logger.error('Error executing messageDelete event:', error);
         }

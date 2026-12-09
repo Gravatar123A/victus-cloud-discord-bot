@@ -78,7 +78,7 @@ export async function enforceWarningThreshold(
 
     await warnSettings.resetWarnings(guild.id, target.id);
     await target.send({
-        embeds: [new EmbedBuilder()
+        components: [ComponentsV2.embedToContainer(new EmbedBuilder()
             .setColor(action === 'banned' ? 0xef4444 : 0xf59e0b)
             .setTitle(action === 'banned' ? '🚫 Victus Cloud ban' : '⏱️ Victus Cloud service suspension')
             .setDescription(
@@ -86,7 +86,8 @@ export async function enforceWarningThreshold(
                     ? `You reached **${nextSuspensions} suspensions** in **${guild.name}** and have been banned.`
                     : `You reached 3 active warnings in **${guild.name}**. Your service access has been suspended for 24 hours.\n\nSuspensions: **${nextSuspensions}/${SUSPENSION_LIMIT}**.`,
             )
-            .setFooter({ text: '3 warnings = suspension • 3 suspensions = ban' })],
+            .setFooter({ text: '3 warnings = suspension • 3 suspensions = ban' }))],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     }).catch(() => undefined);
 
     return action;
@@ -128,11 +129,12 @@ async function recordAutomaticWarning(message: Message, reason: string, category
 
     const dmText = `Your message contained a blocked curse word. ${reason}`;
     await message.author.send({
-        embeds: [new EmbedBuilder()
+        components: [ComponentsV2.embedToContainer(new EmbedBuilder()
             .setColor(0xf59e0b)
             .setTitle('⚠️ Victus Cloud moderation warning')
             .setDescription(`${dmText}\n\n**Warning:** ${warnings.length}/${WARNING_LIMIT}\n\n3 warnings = service suspension. 3 suspensions = ban.`)
-            .setFooter({ text: `Warning ID: ${warningId}` })],
+            .setFooter({ text: `Warning ID: ${warningId}` }))],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     }).catch(() => undefined);
 
     const publicDescription = `This message was removed because it violated the server conduct policy. ${reason}`;

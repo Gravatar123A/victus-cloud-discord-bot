@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { afkService } from '../services/afkService.js';
 import { logger } from '../utils/logger.js';
 export const afkCommand = {
@@ -20,7 +21,7 @@ export const afkCommand = {
                 .setDescription(`${interaction.user.username} is now AFK.`)
                 .addFields({ name: 'Reason', value: reason, inline: false }, { name: 'Since', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true }, { name: 'Scope', value: 'Server Only', inline: true })
                 .setFooter({ text: 'You will be notified if someone mentions you.' });
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
         }
         catch (error) {
             logger.error('Failed to set AFK status:', error);

@@ -94,6 +94,7 @@ import { countingCommand } from './counting.js';
 import { gtnCommand } from './gtn.js';
 import { unscrambleCommand } from './unscramble.js';
 import { resourceSyncCommand } from './resourceSync.js';
+import { automodCommand } from './automod.js';
 
 // Export command collection
 export const commands = new Collection<string, Command>();
@@ -165,6 +166,7 @@ const allCommands: Command[] = [
     untimeoutCommand,
     whitelistCommand,
     antinukeCommand,
+    automodCommand,
     extraOwnerCommand,
     communityCoinsCommand,
     levelCommand,

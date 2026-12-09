@@ -48,14 +48,14 @@ export const dmCommand: Command = {
                 .setFooter({ text: 'Victus Cloud • Official administration broadcast' })
                 .setTimestamp();
 
-            await targetUser.send({ embeds: [dmEmbed] });
+            await targetUser.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: V2 });
 
             if (isPrefix) {
                 const successEmbed = new EmbedBuilder()
                     .setColor(0x2b2d31)
                     .setTitle('✅ Message Delivered')
                     .setDescription(`Your official DM was successfully sent to <@${targetUser.id}>.`);
-                await interaction.editReply({ embeds: [successEmbed] });
+                await interaction.editReply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: V2 });
             } else {
                 await interaction.editReply({
                     components: [ComponentsV2.successContainer('Message Delivered', `Your official DM was successfully sent to <@${targetUser.id}>.`)]
@@ -68,7 +68,7 @@ export const dmCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('⛔ Delivery Failed')
                     .setDescription(`Could not send DM to <@${targetUser.id}>. Their DMs might be closed or they have blocked the bot.`);
-                await interaction.editReply({ embeds: [errorEmbed] });
+                await interaction.editReply({ components: [ComponentsV2.embedToContainer(errorEmbed)], flags: V2 });
             } else {
                 await interaction.editReply({
                     components: [ComponentsV2.errorContainer('Delivery Failed', `Could not send DM to <@${targetUser.id}>. Their DMs might be closed or they have blocked the bot.`)]

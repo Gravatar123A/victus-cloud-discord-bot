@@ -1,5 +1,6 @@
 import { isVictusStaffOrAdmin } from '../utils/staffAuth.js';
 import { ChannelType, EmbedBuilder, MessageFlags, SlashCommandBuilder, } from 'discord.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { modrinthResourceService, } from '../services/modrinthResourceService.js';
 import { forumDirectoryService } from '../services/forumDirectoryService.js';
 import { VICTUS_COLORS } from '../types/index.js';
@@ -219,7 +220,7 @@ export const resourceSyncCommand = {
                 `• Running \`/resource-sync pull\` will now publish **${CATEGORY_LABELS[category]}** directly to this forum.`)
                 .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // =========================================================================
@@ -259,7 +260,7 @@ export const resourceSyncCommand = {
                 text: `Created: ${setupRes.createdCount} new forum(s) • Existing: ${setupRes.reusedCount} forum(s)`,
             })
                 .setTimestamp();
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // =========================================================================
@@ -332,7 +333,7 @@ export const resourceSyncCommand = {
                 text: 'Running in background • Channels: 📦 FREE RESOURCES',
             })
                 .setTimestamp();
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // =========================================================================
@@ -350,7 +351,7 @@ export const resourceSyncCommand = {
                     `2. Run \`/resource-sync pull\` to automatically pull 100 of each category from Modrinth.`)
                     .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                     .setTimestamp();
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                 return;
             }
             const isRunning = progress.isRunning;
@@ -388,7 +389,7 @@ export const resourceSyncCommand = {
                     : 'Sync complete • Powered by Modrinth & Victus Cloud',
             })
                 .setTimestamp();
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
         // =========================================================================
@@ -430,7 +431,7 @@ export const resourceSyncCommand = {
                 `💡 *Archived forum threads remain 100% visible, searchable, and interactive in your Forum channels while freeing up active thread slots.*`)
                 .setFooter({ text: 'Victus Cloud Community Resource Hub' })
                 .setTimestamp();
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

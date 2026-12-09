@@ -2,7 +2,7 @@
  * Premium Discord Components v2 layouts for Victus Cloud.
  * Keep button emoji-free to avoid guild-specific invalid emoji failures.
  */
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, StringSelectMenuBuilder, TextDisplayBuilder, ThumbnailBuilder, } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SectionBuilder, SeparatorBuilder, StringSelectMenuBuilder, TextDisplayBuilder, ThumbnailBuilder, } from 'discord.js';
 import { config } from '../config.js';
 import { compactId, decodeDisplayText, formatCredits, formatDate, Icons, statusIcon, statusLabel } from '../utils/premium.js';
 export const IS_COMPONENTS_V2 = 1 << 15;
@@ -32,6 +32,70 @@ export function thumbnail(imageUrl = config.branding.logo) {
 }
 export function baseContainer(accent) {
     return new ContainerBuilder().setAccentColor(accent);
+}
+// ---------------------------------------------------------------------------
+// Section builders (Components V2)
+//
+// A SectionBuilder pairs a text block with exactly one accessory — a thumbnail
+// or a button. Use these instead of an embed thumbnail, or where a single
+// inline action should sit beside the copy it belongs to.
+// ---------------------------------------------------------------------------
+export function section(content, accessory) {
+    const builder = new SectionBuilder().addTextDisplayComponents(text(content));
+    if (accessory instanceof ButtonBuilder)
+        builder.setButtonAccessory(accessory);
+    else if (accessory)
+        builder.setThumbnailAccessory(accessory);
+    return builder;
+}
+/** Text on the left, image on the right — the Components V2 replacement for an embed thumbnail. */
+export function sectionWithThumbnail(content, imageUrl, description = '') {
+    return new SectionBuilder()
+        .addTextDisplayComponents(text(content))
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(imageUrl).setDescription(description || 'Image'));
+}
+/** Text on the left, a button on the right — an inline action attached to its context. */
+export function sectionWithButton(content, button) {
+    return new SectionBuilder()
+        .addTextDisplayComponents(text(content))
+        .setButtonAccessory(button);
+}
+/**
+ * Bridge for the embed→Components V2 migration: renders a classic EmbedBuilder
+ * as a container, mapping thumbnail→Section, image→MediaGallery, fields→text
+ * blocks, footer→footer note and color→accent.
+ */
+export function embedToContainer(embed, accentOverride) {
+    const data = embed.data;
+    const accent = accentOverride ?? (typeof data.color === 'number' ? data.color : Accents.primary);
+    const container = baseContainer(accent);
+    const headerParts = [];
+    if (data.author?.name)
+        headerParts.push(`-# ${data.author.name}`);
+    if (data.title)
+        headerParts.push(`# ${data.title}`);
+    const header = headerParts.join('\n');
+    const description = data.description ?? '';
+    const top = [header, description].filter((part) => part && part.trim()).join('\n\n');
+    const thumbnailUrl = data.thumbnail?.url;
+    if (thumbnailUrl && top) {
+        container.addSectionComponents(new SectionBuilder()
+            .addTextDisplayComponents(text(top))
+            .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnailUrl).setDescription(data.title || 'Thumbnail')));
+    }
+    else if (top) {
+        container.addTextDisplayComponents(text(top));
+    }
+    for (const field of data.fields ?? []) {
+        container.addTextDisplayComponents(text(`**${field.name}**\n${field.value}`));
+    }
+    if (data.image?.url) {
+        container.addMediaGalleryComponents(mediaGallery(data.image.url));
+    }
+    if (data.footer?.text) {
+        container.addTextDisplayComponents(footerNote(data.footer.text));
+    }
+    return container;
 }
 function brandLine(label = 'VICTUS CLOUD CONNECTION') {
     return `-# ${Icons.spark} ${label} • secure account intelligence • Discord operations`;
@@ -144,8 +208,9 @@ export function linkAccountContainer(username, avatarUrl, expiryTimestamp, linkU
         `› Review both accounts\n` +
         `› Confirm the connection`, 'PRIVATE LINK SESSION');
     if (avatarUrl) {
-        container.addTextDisplayComponents(text(`-# Discord avatar preview`));
-        container.addMediaGalleryComponents(mediaGallery(avatarUrl));
+        container.addSectionComponents(new SectionBuilder()
+            .addTextDisplayComponents(text(`-# Discord avatar preview`))
+            .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl).setDescription('Discord avatar')));
     }
     const buttons = new ActionRowBuilder().addComponents(new ButtonBuilder()
         .setLabel('Link Account')
@@ -354,6 +419,10 @@ export const ComponentsV2 = {
     mediaGallery,
     thumbnail,
     baseContainer,
+    section,
+    sectionWithThumbnail,
+    sectionWithButton,
+    embedToContainer,
     footerNote,
     successContainer,
     errorContainer,

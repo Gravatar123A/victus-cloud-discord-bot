@@ -189,7 +189,7 @@ export const warnCommand: Command = {
                     `**Total Warnings:** \`${warnCount}\``
                 )
                 .setTimestamp();
-            await targetUser.send({ embeds: [dmEmbed] }).catch(() => {});
+            await targetUser.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: V2 }).catch(() => {});
 
             const escalation = interaction.guild
                 ? await enforceWarningThreshold(interaction.guild, targetUser, warnCount, reason)
@@ -204,7 +204,7 @@ export const warnCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ Warning Issued')
                     .setDescription(`Successfully warned <@${targetUser.id}>.\n\n**Warning ID:** \`${warningId}\` | **Total Warns:** \`${warnCount}\`\n${escalationText}`);
-                await interaction.reply({ embeds: [successEmbed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: V2 });
             } else {
                 await interaction.reply({
                     components: [ComponentsV2.successContainer('Warning Issued', `Warned <@${targetUser.id}> successfully (Warning ID: \`${warningId}\`, Total: \`${warnCount}\`).${escalationText}`)],
@@ -221,7 +221,7 @@ export const warnCommand: Command = {
                         .setColor(0x2b2d31)
                         .setTitle('ℹ️ No Warnings')
                         .setDescription(`<@${targetUser.id}> currently has no warnings.`);
-                    await interaction.reply({ embeds: [noWarnEmbed] });
+                    await interaction.reply({ components: [ComponentsV2.embedToContainer(noWarnEmbed)], flags: V2 });
                     return;
                 }
 
@@ -235,7 +235,7 @@ export const warnCommand: Command = {
                         value: `› **Reason:** ${w.reason}\n› **Date:** <t:${Math.floor(new Date(w.timestamp).getTime() / 1000)}:R>`
                     });
                 });
-                await interaction.reply({ embeds: [listEmbed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(listEmbed)], flags: V2 });
             } else {
                 if (warnings.length === 0) {
                     await interaction.reply({
@@ -271,7 +271,7 @@ export const warnCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ Warning Removed')
                     .setDescription(`Removed warning ID \`${warnId}\` from <@${targetUser.id}>.\n\n**Total warnings remaining:** \`${updated.length}\``);
-                await interaction.reply({ embeds: [successEmbed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: V2 });
             } else {
                 await interaction.reply({
                     components: [ComponentsV2.successContainer('Warning Removed', `Removed warning ID \`${warnId}\` from <@${targetUser.id}>. (Total warnings remaining: \`${updated.length}\`)`)],
@@ -290,7 +290,7 @@ export const warnCommand: Command = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ Warnings Cleared')
                     .setDescription(`Successfully cleared all warnings for <@${targetUser.id}>.`);
-                await interaction.reply({ embeds: [successEmbed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: V2 });
             } else {
                 await interaction.reply({
                     components: [ComponentsV2.successContainer('Warnings Cleared', `Successfully cleared all warnings for <@${targetUser.id}>.`)],

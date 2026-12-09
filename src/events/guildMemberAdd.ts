@@ -11,6 +11,8 @@ import { config } from '../config.js';
 import { supabase } from '../services/supabase.js';
 import { getGuildInvites, setGuildInvites, type CachedInvite } from '../services/inviteCache.js';
 import { inviteService } from '../services/inviteService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
+import { automodService } from '../services/automodService.js';
 import { syncEntitlementRoles } from '../services/entitlementRoles.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -146,6 +148,9 @@ export const guildMemberAddEvent: Event = {
         });
         inviteService.invalidateCache(member.guild.id);
 
+        // Auto moderation: account-age gate + raid detection (self-guarded).
+        void automodService.handleJoin(member);
+
         try {
             // Send welcome DM to new member
             const dmContainer = NotificationTemplates.welcomeDM(member.user.username);
@@ -199,7 +204,7 @@ export const guildMemberAddEvent: Event = {
                         )
                         .setTimestamp();
 
-                    await (logChannel as any).send({ embeds: [embed] }).catch(() => {});
+                    await (logChannel as any).send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => {});
                 }
             }
         } catch (error) {

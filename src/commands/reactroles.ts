@@ -27,9 +27,11 @@ import {
     RoleMapping,
     EmojiReactionRole,
 } from '../services/reactRolesSettings.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 const EPH = MessageFlags.Ephemeral;
+const V2 = ComponentsV2.IS_COMPONENTS_V2;
 
 // Built-in Templates
 export interface RoleTemplateDef {
@@ -496,7 +498,10 @@ export const reactRolesCommand: Command = {
 
             const payload = buildPublishedPanelPayload(panel, interaction.guild);
 
-            const postedMsg = await targetChannel.send(payload).catch((err) => {
+            const postedMsg = await targetChannel.send({
+                components: [ComponentsV2.embedToContainer(payload.embeds[0]), ...payload.components],
+                flags: V2,
+            }).catch((err) => {
                 logger.error('[ReactRoles] Failed to send published template panel:', err);
                 return null;
             });
@@ -535,7 +540,7 @@ export const reactRolesCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Reaction Roles' })
                 .setTimestamp();
 
-            await interaction.editReply({ embeds: [successEmbed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(successEmbed)], flags: V2 });
             return;
         }
 
@@ -600,7 +605,7 @@ export const reactRolesCommand: Command = {
                 .setFooter({ text: 'Victus Cloud Reaction Roles' })
                 .setTimestamp();
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             return;
         }
 
@@ -658,7 +663,7 @@ export const reactRolesCommand: Command = {
             }
 
             embed.setDescription(desc.slice(0, 4000));
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             return;
         }
 
@@ -667,9 +672,8 @@ export const reactRolesCommand: Command = {
             const config = await reactRolesSettings.get(interaction.guild.id);
             const { embed, components } = renderDashboardEmbed(config, interaction.guild.name);
             await interaction.reply({
-                embeds: [embed],
-                components,
-                flags: EPH,
+                components: [ComponentsV2.embedToContainer(embed), ...components],
+                flags: EPH | V2,
             });
             return;
         }
@@ -722,7 +726,10 @@ export const reactRolesCommand: Command = {
                 };
 
                 const payload = buildPublishedPanelPayload(panel, interaction.guild);
-                const posted = await (interaction.channel as any).send(payload).catch(() => null);
+                const posted = await (interaction.channel as any).send({
+                    components: [ComponentsV2.embedToContainer(payload.embeds[0]), ...payload.components],
+                    flags: V2,
+                }).catch(() => null);
 
                 if (posted) {
                     panel.messageId = posted.id;
@@ -738,8 +745,8 @@ export const reactRolesCommand: Command = {
 
                     const { embed, components } = renderDashboardEmbed(config, interaction.guild.name);
                     await interaction.editReply({
-                        embeds: [embed],
-                        components,
+                        components: [ComponentsV2.embedToContainer(embed), ...components],
+                        flags: V2,
                     });
                 }
                 return;
@@ -774,8 +781,8 @@ export const reactRolesCommand: Command = {
                 await interaction.deferUpdate();
                 const { embed, components } = renderDashboardEmbed(config, interaction.guild.name);
                 await interaction.editReply({
-                    embeds: [embed],
-                    components,
+                    components: [ComponentsV2.embedToContainer(embed), ...components],
+                    flags: V2,
                 });
             } else if (action === 'toggle_style') {
                 const panelId = interaction.customId.split(':')[2];
@@ -786,8 +793,8 @@ export const reactRolesCommand: Command = {
                     await interaction.deferUpdate();
                     const { embed, components } = renderPanelEditorEmbed(panel);
                     await interaction.editReply({
-                        embeds: [embed],
-                        components,
+                        components: [ComponentsV2.embedToContainer(embed), ...components],
+                        flags: V2,
                     });
                 }
             } else if (action === 'delete') {
@@ -798,8 +805,8 @@ export const reactRolesCommand: Command = {
                 await interaction.deferUpdate();
                 const { embed, components } = renderDashboardEmbed(newConfig, interaction.guild.name);
                 await interaction.editReply({
-                    embeds: [embed],
-                    components,
+                    components: [ComponentsV2.embedToContainer(embed), ...components],
+                    flags: V2,
                 });
             } else if (action === 'add_role') {
                 const panelId = interaction.customId.split(':')[2];
@@ -866,7 +873,10 @@ export const reactRolesCommand: Command = {
                 if (panel && interaction.channel) {
                     await interaction.deferUpdate();
                     const payload = buildPublishedPanelPayload(panel, interaction.guild);
-                    const postedMsg = await (interaction.channel as any).send(payload).catch(() => null);
+                    const postedMsg = await (interaction.channel as any).send({
+                        components: [ComponentsV2.embedToContainer(payload.embeds[0]), ...payload.components],
+                        flags: V2,
+                    }).catch(() => null);
 
                     if (postedMsg) {
                         panel.messageId = postedMsg.id;
@@ -886,8 +896,8 @@ export const reactRolesCommand: Command = {
                             .setDescription(`The role panel has been published into <#${interaction.channelId}>! [View Panel](${postedMsg.url})`);
 
                         await interaction.editReply({
-                            embeds: [confirmEmbed],
-                            components: [],
+                            components: [ComponentsV2.embedToContainer(confirmEmbed)],
+                            flags: V2,
                         });
                     } else {
                         await interaction.followUp({
@@ -970,8 +980,8 @@ export const reactRolesCommand: Command = {
                 await interaction.deferUpdate();
                 const { embed, components } = renderPanelEditorEmbed(panel);
                 await interaction.editReply({
-                    embeds: [embed],
-                    components,
+                    components: [ComponentsV2.embedToContainer(embed), ...components],
+                    flags: V2,
                 });
             }
         }
@@ -1059,8 +1069,8 @@ export const reactRolesCommand: Command = {
             await interaction.deferUpdate();
             const { embed, components } = renderPanelEditorEmbed(newPanel);
             await interaction.editReply({
-                embeds: [embed],
-                components,
+                components: [ComponentsV2.embedToContainer(embed), ...components],
+                flags: V2,
             });
         } else if (interaction.customId.startsWith('rr_wiz_modal:add_role:')) {
             const panelId = interaction.customId.split(':')[2];
@@ -1076,8 +1086,8 @@ export const reactRolesCommand: Command = {
                 await interaction.deferUpdate();
                 const { embed, components } = renderPanelEditorEmbed(panel);
                 await interaction.editReply({
-                    embeds: [embed],
-                    components,
+                    components: [ComponentsV2.embedToContainer(embed), ...components],
+                    flags: V2,
                 });
             }
         } else if (interaction.customId.startsWith('rr_wiz_modal:edit_details:')) {
@@ -1094,8 +1104,8 @@ export const reactRolesCommand: Command = {
                 await interaction.deferUpdate();
                 const { embed, components } = renderPanelEditorEmbed(panel);
                 await interaction.editReply({
-                    embeds: [embed],
-                    components,
+                    components: [ComponentsV2.embedToContainer(embed), ...components],
+                    flags: V2,
                 });
             }
         }

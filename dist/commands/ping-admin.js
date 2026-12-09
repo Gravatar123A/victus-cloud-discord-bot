@@ -1,6 +1,7 @@
 import { verifyStaffOrAdmin } from '../utils/staffAuth.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, SlashCommandBuilder, } from 'discord.js';
 import { config } from '../config.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 // Pastel / Ice Aesthetic Palette
 const ICE_PALETTE = {
@@ -112,7 +113,8 @@ export const pingAdminCommand = {
                 .setColor(ICE_PALETTE.frost)
                 .setDescription('❄️ *Gathering kernel telemetry & process diagnostics...*');
             const sent = await interaction.reply({
-                embeds: [initialEmbed],
+                components: [ComponentsV2.embedToContainer(initialEmbed)],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
                 fetchReply: true,
             });
             // WebSocket Latency
@@ -140,8 +142,8 @@ export const pingAdminCommand = {
             // Construct Extended Diagnostics Embed with Pastel/Ice Theme
             const diagnosticsEmbed = createDiagnosticsEmbed(auth.tierName || 'Staff Member', wsDisplay, apiLatency, formattedUptime, restartTimestamp, rssFormatted, heapUsedFormatted, heapTotalFormatted, guildCount, memberCount, shardInfo);
             await interaction.editReply({
-                embeds: [diagnosticsEmbed],
-                components: [buildRefreshRow()],
+                components: [ComponentsV2.embedToContainer(diagnosticsEmbed), buildRefreshRow()],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
         catch (error) {
@@ -150,7 +152,7 @@ export const pingAdminCommand = {
                 .setColor(ICE_PALETTE.unauthorized)
                 .setTitle('❌ Diagnostic Collection Failed')
                 .setDescription('An unexpected error occurred while compiling system telemetry.');
-            await interaction.editReply({ embeds: [errEmbed] }).catch(() => { });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(errEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         }
     },
     async handleButton(interaction) {
@@ -186,8 +188,8 @@ export const pingAdminCommand = {
                 : 'Standalone process (Unsharded)';
             const diagnosticsEmbed = createDiagnosticsEmbed(auth.tierName || 'Staff Member', wsDisplay, apiLatency, formattedUptime, restartTimestamp, rssFormatted, heapUsedFormatted, heapTotalFormatted, guildCount, memberCount, shardInfo, true);
             await interaction.editReply({
-                embeds: [diagnosticsEmbed],
-                components: [buildRefreshRow()],
+                components: [ComponentsV2.embedToContainer(diagnosticsEmbed), buildRefreshRow()],
+                flags: ComponentsV2.IS_COMPONENTS_V2,
             });
         }
         catch (error) {

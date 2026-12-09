@@ -70,7 +70,7 @@ export const untimeoutCommand = {
             .setTitle(`🔊 Timeout Removed in ${guild.name}`)
             .setDescription(`Your timeout has been removed in **${guild.name}**.\n\n**Reason:** ${reason}`)
             .setTimestamp();
-        await user.send({ embeds: [dmEmbed] }).catch(() => {
+        await user.send({ components: [ComponentsV2.embedToContainer(dmEmbed)], flags: V2 }).catch(() => {
             logger.debug(`Could not send Untimeout DM to ${user.tag}`);
         });
         try {
@@ -81,7 +81,7 @@ export const untimeoutCommand = {
                     .setColor(0x2b2d31)
                     .setTitle('✅ Timeout Removed')
                     .setDescription(successMsg);
-                await interaction.reply({ embeds: [embed] });
+                await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
             }
             else {
                 await interaction.reply({

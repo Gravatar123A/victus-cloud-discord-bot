@@ -4,6 +4,7 @@ import { antiNukeSettings } from './antiNukeSettings.js';
 import { extraOwnerSettings } from './extraOwnerSettings.js';
 import { isGrav } from '../utils/securityAuth.js';
 import { supabase } from './supabase.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 // Track executor actions to determine if they should be kicked or banned
 const actionHistory = new Map();
@@ -96,7 +97,7 @@ async function sendAlert(guild, title, description, isExemption = false) {
             .setFooter({ text: 'Victus Cloud Advanced Security System', iconURL: 'https://victuscloud.com/favicon.png' })
             .setTimestamp();
         if (targetChannel && 'send' in targetChannel) {
-            await targetChannel.send({ embeds: [embed] }).catch(() => { });
+            await targetChannel.send({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
         }
     }
     catch (error) {

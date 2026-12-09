@@ -432,9 +432,12 @@ export const shareResourceCommand = {
                 const thread = await forumChannel.threads.create({
                     name: threadTitle,
                     message: {
-                        content: postContent,
-                        embeds: [postEmbed],
-                        components: postComponents,
+                        components: [
+                            ComponentsV2.text(postContent),
+                            ComponentsV2.embedToContainer(postEmbed),
+                            ...postComponents,
+                        ],
+                        flags: ComponentsV2.IS_COMPONENTS_V2,
                     },
                     appliedTags: matchedTagIds.slice(0, 5), // Discord max 5 applied tags
                 });

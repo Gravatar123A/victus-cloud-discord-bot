@@ -2,7 +2,17 @@ import { MessageFlags, SlashCommandBuilder, ThreadAutoArchiveDuration, } from 'd
 import { antigravityPipeline } from '../services/antigravityPipeline.js';
 import { createProcessingEmbed, createResultEmbeds, createUnauthorizedEmbed, } from '../embeds/antigravityEmbeds.js';
 import { logger } from '../utils/logger.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { isVictusStaffOrAdmin } from '../utils/staffAuth.js';
+/** Fold an antigravity result ({ embeds, components }) into Components V2 containers. */
+function toV2Containers(embeds, components = []) {
+    const containers = embeds.map((e) => ComponentsV2.embedToContainer(e));
+    if (components.length > 0 && containers.length > 0) {
+        for (const row of components)
+            containers[containers.length - 1].addActionRowComponents(row);
+    }
+    return containers;
+}
 export const staffaiCommand = {
     data: new SlashCommandBuilder()
         .setName('staffai')
@@ -32,8 +42,8 @@ export const staffaiCommand = {
         const authorized = (await isVictusStaffOrAdmin(interaction.user, interaction.client));
         if (!authorized) {
             await interaction.reply({
-                embeds: [createUnauthorizedEmbed()],
-                flags: MessageFlags.Ephemeral,
+                components: [ComponentsV2.embedToContainer(createUnauthorizedEmbed())],
+                flags: MessageFlags.Ephemeral | ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }
@@ -49,7 +59,8 @@ export const staffaiCommand = {
         let threadTarget = null;
         const processingEmbed = createProcessingEmbed(task, interaction.user.tag, !!attachment);
         const replyMsg = await interaction.editReply({
-            embeds: [processingEmbed],
+            components: [ComponentsV2.embedToContainer(processingEmbed)],
+            flags: ComponentsV2.IS_COMPONENTS_V2,
         });
         // If not already in a thread and thread option is true, create one for clean back-and-forth chat
         if (!isAlreadyThread && shouldCreateThread && 'startThread' in replyMsg) {
@@ -70,11 +81,12 @@ export const staffaiCommand = {
         if (threadTarget) {
             try {
                 threadProgressMsg = await threadTarget.send({
-                    embeds: [
-                        createProcessingEmbed(task, interaction.user.tag, !!attachment)
+                    components: [
+                        ComponentsV2.embedToContainer(createProcessingEmbed(task, interaction.user.tag, !!attachment)
                             .setTitle('⏳ Antigravity Pipeline Executing')
-                            .setDescription('Antigravity agent runtime has accepted the task and is working...'),
+                            .setDescription('Antigravity agent runtime has accepted the task and is working...')),
                     ],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
             }
             catch (initErr) {
@@ -105,10 +117,10 @@ export const staffaiCommand = {
                         `*(Session running live on developer PC)*`);
                     try {
                         if (threadProgressMsg) {
-                            await threadProgressMsg.edit({ embeds: [updatedEmbed] });
+                            await threadProgressMsg.edit({ components: [ComponentsV2.embedToContainer(updatedEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                         }
                         else if (!threadTarget) {
-                            await interaction.editReply({ embeds: [updatedEmbed] });
+                            await interaction.editReply({ components: [ComponentsV2.embedToContainer(updatedEmbed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
                         }
                     }
                     catch { }
@@ -121,40 +133,41 @@ export const staffaiCommand = {
             // If we created a thread, send or edit the result directly inside the thread and update the root message
             if (threadTarget) {
                 await interaction.editReply({
-                    content: `🧵 Antigravity pipeline thread created: <#${threadTarget.id}>`,
-                    embeds: [
-                        createProcessingEmbed(task, interaction.user.tag, !!attachment)
+                    components: [
+                        ComponentsV2.text(`🧵 Antigravity pipeline thread created: <#${threadTarget.id}>`),
+                        ComponentsV2.embedToContainer(createProcessingEmbed(task, interaction.user.tag, !!attachment)
                             .setTitle('🟢 Thread Spawned')
-                            .setDescription(`The task has been routed into <#${threadTarget.id}> for continuous work & questions.`),
+                            .setDescription(`The task has been routed into <#${threadTarget.id}> for continuous work & questions.`)),
                     ],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 try {
                     if (threadProgressMsg) {
                         await threadProgressMsg.edit({
-                            embeds,
-                            components,
+                            components: toV2Containers(embeds, components),
+                            flags: ComponentsV2.IS_COMPONENTS_V2,
                         });
                     }
                     else {
                         await threadTarget.send({
-                            embeds,
-                            components,
+                            components: toV2Containers(embeds, components),
+                            flags: ComponentsV2.IS_COMPONENTS_V2,
                         });
                     }
                 }
                 catch (sendErr) {
                     logger.warn('[StaffAI] Could not post result in thread, falling back to main message:', sendErr);
                     await interaction.followUp({
-                        embeds,
-                        components,
+                        components: toV2Containers(embeds, components),
+                        flags: ComponentsV2.IS_COMPONENTS_V2,
                     });
                 }
             }
             else {
                 // Otherwise edit the main interaction reply
                 await interaction.editReply({
-                    embeds,
-                    components,
+                    components: toV2Containers(embeds, components),
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
             }
         }
@@ -173,8 +186,8 @@ export const staffaiCommand = {
         const authorized = (await isVictusStaffOrAdmin(interaction.user, interaction.client));
         if (!authorized) {
             await interaction.reply({
-                embeds: [createUnauthorizedEmbed()],
-                flags: MessageFlags.Ephemeral,
+                components: [ComponentsV2.embedToContainer(createUnauthorizedEmbed())],
+                flags: MessageFlags.Ephemeral | ComponentsV2.IS_COMPONENTS_V2,
             });
             return;
         }

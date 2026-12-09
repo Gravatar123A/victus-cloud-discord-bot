@@ -11,6 +11,7 @@ import {
 } from 'discord.js';
 import type { Command } from '../types/index.js';
 import { unscrambleService, parseTimeDuration, formatDuration } from '../services/unscrambleService.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { logger } from '../utils/logger.js';
 
 export const unscrambleCommand: Command = {
@@ -558,7 +559,7 @@ export const unscrambleCommand: Command = {
                 });
             }
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
 
@@ -594,7 +595,7 @@ export const unscrambleCommand: Command = {
                 })
                 .setTimestamp();
 
-            await interaction.reply({ embeds: [embed] });
+            await interaction.reply({ components: [ComponentsV2.embedToContainer(embed)], flags: ComponentsV2.IS_COMPONENTS_V2 });
             return;
         }
     },

@@ -134,7 +134,7 @@ export const vpsStatsCommand = {
                 embed.addFields({ name: '📁 Disk Storage', value: `\`${makeProgressBar(disk.percent)}\` **${disk.percent}%**\n› Used: ${disk.usedGb} / ${disk.totalGb} GB` });
             }
             embed.addFields({ name: 'ℹ️ System Info', value: `› OS: \`${os.platform()}\` | Arch: \`${os.arch()}\`\n› Uptime: \`${formatUptime(uptimeSec)}\`` });
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: [ComponentsV2.embedToContainer(embed)], flags: V2 });
         }
         else {
             await interaction.deferReply({ flags: EPH });

@@ -144,6 +144,16 @@ export function progressTrack(pos, duration, length = 14) {
     const filled = Math.max(0, Math.min(length, Math.round(ratio * length)));
     return `${'▰'.repeat(filled)}${'▱'.repeat(length - filled)}`;
 }
+/** Victus Cloud public palette for the light-theme canvas banners. */
+const VC = {
+    white: '#FFFFFF',
+    lavender: '#F5F1FF',
+    ink: '#17131F',
+    purple: '#5B2ACB',
+    yellow: '#F4C84B',
+    border: '#E8E1F2',
+    muted: '#68616F',
+};
 /**
  * Branded cover tile used when the source gives us no album art. It renders at
  * thumbnail scale, so it carries a monogram and nothing else.
@@ -163,22 +173,15 @@ async function renderCoverTile(title) {
         const canvas = createCanvas(COVER_SIZE, COVER_SIZE);
         const ctx = canvas.getContext('2d');
         const bg = ctx.createLinearGradient(0, 0, COVER_SIZE, COVER_SIZE);
-        bg.addColorStop(0, '#242457');
-        bg.addColorStop(0.55, '#141432');
-        bg.addColorStop(1, '#0a0a17');
+        bg.addColorStop(0, VC.lavender);
+        bg.addColorStop(1, VC.white);
         ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, COVER_SIZE, COVER_SIZE);
-        const glow = ctx.createRadialGradient(COVER_SIZE * 0.3, COVER_SIZE * 0.22, 10, COVER_SIZE * 0.3, COVER_SIZE * 0.22, COVER_SIZE * 0.95);
-        glow.addColorStop(0, 'rgba(148, 163, 255, 0.75)');
-        glow.addColorStop(0.5, 'rgba(99, 102, 241, 0.18)');
-        glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
-        ctx.fillStyle = glow;
         ctx.fillRect(0, 0, COVER_SIZE, COVER_SIZE);
         const words = title.replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
         const monogram = (words.slice(0, 2).map((word) => word[0]).join('') || 'VC').toUpperCase();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.fillStyle = VC.purple;
         ctx.font = 'bold 240px GoogleSans, sans-serif';
         ctx.fillText(monogram, COVER_SIZE / 2, COVER_SIZE / 2 + 10);
         return canvas.toBuffer('image/png');
@@ -297,26 +300,12 @@ async function renderMusicCard(player, guild) {
         const canvas = createCanvas(CARD_W, CARD_H);
         const ctx = canvas.getContext('2d');
         const art = await loadArtwork(typeof info.artworkUrl === 'string' ? info.artworkUrl : null);
-        // Backdrop: base gradient, a blurred wash of the album art, then a vignette.
-        const bg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-        bg.addColorStop(0, '#101018');
-        bg.addColorStop(0.5, '#17171d');
-        bg.addColorStop(1, '#0c0c12');
+        // Backdrop: a calm white-to-lavender surface — light brand theme, no glass.
+        const bg = ctx.createLinearGradient(0, 0, 0, CARD_H);
+        bg.addColorStop(0, VC.white);
+        bg.addColorStop(1, VC.lavender);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, CARD_W, CARD_H);
-        if (art) {
-            ctx.save();
-            ctx.globalAlpha = 0.26;
-            try {
-                ctx.filter = 'blur(52px)';
-            }
-            catch {
-                // Filter support varies by build — an unblurred wash still reads fine.
-            }
-            ctx.drawImage(art, CARD_W - 520, -140, 640, 640);
-            ctx.filter = 'none';
-            ctx.restore();
-        }
         // Album art tile, or a generated monogram when the source has none.
         ctx.save();
         roundRectPath(ctx, CARD_PAD, CARD_PAD, CARD_ART, CARD_ART, 24);
@@ -326,9 +315,8 @@ async function renderMusicCard(player, guild) {
         }
         else {
             const tile = ctx.createLinearGradient(CARD_PAD, CARD_PAD, CARD_PAD + CARD_ART, CARD_PAD + CARD_ART);
-            tile.addColorStop(0, '#242457');
-            tile.addColorStop(0.55, '#141432');
-            tile.addColorStop(1, '#0a0a17');
+            tile.addColorStop(0, VC.lavender);
+            tile.addColorStop(1, VC.white);
             ctx.fillStyle = tile;
             ctx.fillRect(CARD_PAD, CARD_PAD, CARD_ART, CARD_ART);
             const words = (info.title ?? '').replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
@@ -336,11 +324,11 @@ async function renderMusicCard(player, guild) {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.font = 'bold 132px GoogleSans, sans-serif';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.fillStyle = VC.purple;
             ctx.fillText(monogram, CARD_PAD + CARD_ART / 2, CARD_PAD + CARD_ART / 2 + 4);
         }
         ctx.restore();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeStyle = VC.border;
         ctx.lineWidth = 2;
         roundRectPath(ctx, CARD_PAD, CARD_PAD, CARD_ART, CARD_ART, 24);
         ctx.stroke();
@@ -350,15 +338,15 @@ async function renderMusicCard(player, guild) {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.font = 'bold 19px GoogleSans, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.fillStyle = VC.purple;
         ctx.fillText(live ? 'VICTUS CLOUD • LIVE STREAM' : player.paused ? 'VICTUS CLOUD • PAUSED' : 'VICTUS CLOUD • NOW PLAYING', x0, 56);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = VC.ink;
         ctx.fillText(fitCardText(ctx, info.title || 'Unknown title', colW, 44, 26), x0, 110);
         ctx.font = '26px GoogleSans, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.fillStyle = VC.muted;
         ctx.fillText(fitCardText(ctx, info.author || 'Unknown artist', colW, 26, 18, false), x0, 152);
         ctx.font = '21px GoogleSans, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillStyle = VC.muted;
         ctx.fillText(live ? 'LIVE' : formatDuration(pos), x0, 200);
         if (!live) {
             ctx.textAlign = 'right';
@@ -366,19 +354,16 @@ async function renderMusicCard(player, guild) {
             ctx.textAlign = 'left';
         }
         const barY = 216;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillStyle = VC.border;
         roundRectPath(ctx, x0, barY, colW, 10, 5);
         ctx.fill();
         if (ratio > 0) {
-            const fill = ctx.createLinearGradient(x0, 0, x0 + colW, 0);
-            fill.addColorStop(0, '#6366f1');
-            fill.addColorStop(1, '#a5b4fc');
-            ctx.fillStyle = fill;
+            ctx.fillStyle = VC.purple;
             roundRectPath(ctx, x0, barY, Math.max(12, colW * ratio), 10, 5);
             ctx.fill();
             ctx.beginPath();
             ctx.arc(x0 + colW * ratio, barY + 5, 9, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = VC.yellow;
             ctx.fill();
         }
         const chips = [
@@ -398,10 +383,13 @@ async function renderMusicCard(player, guild) {
             const width = ctx.measureText(label).width + 36;
             if (chipX + width > x1)
                 break;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+            ctx.fillStyle = VC.lavender;
             roundRectPath(ctx, chipX, 248, width, 42, 21);
             ctx.fill();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.strokeStyle = VC.border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = VC.ink;
             ctx.fillText(label, chipX + 18, 270);
             chipX += width + 10;
         }

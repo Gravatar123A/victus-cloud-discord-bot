@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder, } from 'discord.js';
+import { ComponentsV2 } from '../embeds/componentsV2.js';
 const SCREENSHOT_NAME = 'urlrequest-panel.png';
 const SCREENSHOT_PATH = fileURLToPath(new URL(`../../assets/${SCREENSHOT_NAME}`, import.meta.url));
 export function buildUrlRequestGuide() {
@@ -17,10 +18,10 @@ export function buildUrlRequestGuide() {
         .setStyle(ButtonStyle.Link)
         .setURL('https://control.victuscloud.com/'));
     return {
-        embeds: [embed],
+        components: [ComponentsV2.embedToContainer(embed).addActionRowComponents(buttons)],
         files: [new AttachmentBuilder(SCREENSHOT_PATH, { name: SCREENSHOT_NAME })],
-        components: [buttons],
         allowedMentions: { parse: [] },
+        flags: ComponentsV2.IS_COMPONENTS_V2,
     };
 }
 export const urlRequestCommand = {
