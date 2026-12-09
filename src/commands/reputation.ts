@@ -77,13 +77,21 @@ export const reputationCommand: Command = {
         }
 
         // Public confirmation, mirroring the community bot ("Gave +1 Rep to ...").
+        // Sent as Components V2 (never legacy `content`) because the interaction
+        // was deferred with IS_COMPONENTS_V2 — mixing content with that flag is
+        // rejected by Discord (error 50035).
         if (config.reputation.announce) {
             const reasonText = reason ? ` · ${reason}` : '';
             const totalText = result.total != null ? ` · Total: **${result.total} Rep**` : '';
             await interaction
                 .followUp({
-                    content: `🔺 Gave **+1 Rep** to <@${target.id}>${reasonText}${totalText}`,
+                    components: [
+                        ComponentsV2.baseContainer(VICTUS_COLORS.primary).addTextDisplayComponents(
+                            ComponentsV2.text(`🔺 Gave **+1 Rep** to <@${target.id}>${reasonText}${totalText}`),
+                        ),
+                    ],
                     allowedMentions: { parse: [], users: [target.id] },
+                    flags: V2,
                 })
                 .catch(() => undefined);
         }
