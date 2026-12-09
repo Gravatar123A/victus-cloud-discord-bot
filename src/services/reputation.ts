@@ -75,9 +75,9 @@ class ReputationService {
     }
 
     private announceText(receiverId: string, total: number | null | undefined, reason?: string | null): string {
-        const count = total != null ? ` (${total})` : '';
-        const extra = reason ? ` · ${reason}` : '';
-        return `🔺 Gave **+1 Rep** to <@${receiverId}>${count}${extra}`;
+        const reasonText = reason ? ` · ${reason}` : '';
+        const totalText = total != null ? ` · Total: **${total} Rep**` : '';
+        return `🔺 Gave **+1 Rep** to <@${receiverId}>${reasonText}${totalText}`;
     }
 
     /**
@@ -156,8 +156,20 @@ class ReputationService {
         }
 
         if (!receiverUserId) {
+            // Unlinked member: still report their running total from the ledger so
+            // the confirmation can show the number.
+            let total: number | undefined;
+            try {
+                const { count } = await client
+                    .from('discord_reputations')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('receiver_discord_id', receiver);
+                total = count ?? undefined;
+            } catch {
+                // total is cosmetic; ignore failures
+            }
             logger.info(`Rep recorded for unlinked member ${receiver} (${source}); rewards unlock on /link`);
-            return { awarded: true, reason: 'ok', receiverLinked: false };
+            return { awarded: true, reason: 'ok', receiverLinked: false, total };
         }
 
         const reference = `rep:${source}:${giver}:${receiver}:${messageKey}`;

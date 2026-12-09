@@ -78,11 +78,11 @@ export const reputationCommand: Command = {
 
         // Public confirmation, mirroring the community bot ("Gave +1 Rep to ...").
         if (config.reputation.announce) {
-            const total = result.total != null ? ` (${result.total})` : '';
             const reasonText = reason ? ` · ${reason}` : '';
+            const totalText = result.total != null ? ` · Total: **${result.total} Rep**` : '';
             await interaction
                 .followUp({
-                    content: `🔺 Gave **+1 Rep** to <@${target.id}>${total}${reasonText}`,
+                    content: `🔺 Gave **+1 Rep** to <@${target.id}>${reasonText}${totalText}`,
                     allowedMentions: { parse: [], users: [target.id] },
                 })
                 .catch(() => undefined);
