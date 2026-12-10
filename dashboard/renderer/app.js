@@ -692,7 +692,7 @@ function renderQuickPicks() {
         <span>${escapeHtml(tr.author)} · ${formatDuration(tr.duration)}</span>
       </div>
     `;
-    btn.addEventListener('click', () => playSongInVoice(tr.uri || `${tr.title} ${tr.author}`));
+    btn.addEventListener('click', () => playSongInVoice(tr.uri || `${tr.title} ${tr.author}`, `${tr.title} ${tr.author}`));
     box.appendChild(btn);
   }
 }
@@ -715,14 +715,14 @@ function buildAlbumCard(tr) {
   `;
   card.querySelector('.btn-primary').addEventListener('click', (e) => {
     e.stopPropagation();
-    playSongInVoice(tr.uri || `${tr.title} ${tr.author}`);
+    playSongInVoice(tr.uri || `${tr.title} ${tr.author}`, `${tr.title} ${tr.author}`);
   });
   card.querySelector('.bp-icon-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     toggleLike(tr);
     e.currentTarget.textContent = isLiked(tr) ? '♥' : '♡';
   });
-  card.addEventListener('click', () => playSongInVoice(tr.uri || `${tr.title} ${tr.author}`));
+  card.addEventListener('click', () => playSongInVoice(tr.uri || `${tr.title} ${tr.author}`, `${tr.title} ${tr.author}`));
   return card;
 }
 
@@ -864,7 +864,7 @@ async function searchMusic() {
   }
 }
 
-async function playSongInVoice(queryOverride) {
+async function playSongInVoice(queryOverride, fallbackQuery = '') {
   const query = (queryOverride || $('musicQueryInput').value).trim();
   if (!query) return;
   if (!state.connected) return setFeedback('musicFeedback', 'Connect to the bot first.', true);
@@ -879,6 +879,7 @@ async function playSongInVoice(queryOverride) {
         voiceChannelId,
         textChannelId,
         query,
+        fallbackQuery,
       }),
     });
     state.players = res.players || [];

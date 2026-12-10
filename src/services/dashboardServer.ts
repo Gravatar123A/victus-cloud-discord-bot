@@ -1205,6 +1205,7 @@ export async function startDashboardServer(client: Client<true>): Promise<void> 
                     voiceChannelId?: string;
                     textChannelId?: string;
                     query?: string;
+                    fallbackQuery?: string;
                     source?: string;
                 }>(req);
                 if (!body.guildId || !body.query?.trim()) {
@@ -1214,12 +1215,40 @@ export async function startDashboardServer(client: Client<true>): Promise<void> 
                 const player = await ensurePlayerForGuild(client, body.guildId, body.voiceChannelId, body.textChannelId);
                 const query = body.query.trim();
                 const isUrl = /^https?:\/\//i.test(query);
-                const resSearch = await player.search(
+                let resSearch = await player.search(
                     isUrl ? { query } : { query, source: (body.source || config.lavalink.defaultSource) as any },
                     client.user
-                );
+                ).catch(() => null);
+
+                // Automatic fallback if direct YouTube URL load fails or returns empty
                 if (!resSearch?.tracks?.length || resSearch.loadType === 'empty' || resSearch.loadType === 'error') {
-                    sendJson(res, 404, { error: `No tracks found for "${query}".` });
+                    let fb = (body.fallbackQuery || '').trim();
+                    if (!fb && isUrl && /youtube\.com|youtu\.be/i.test(query)) {
+                        try {
+                            const oe = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(query)}&format=json`, {
+                                signal: AbortSignal.timeout(3000),
+                            });
+                            if (oe.ok) {
+                                const meta = (await oe.json()) as { title?: string; author_name?: string };
+                                fb = `${meta.title || ''} ${meta.author_name || ''}`.trim();
+                            }
+                        } catch {}
+                    }
+                    const searchTerm = fb || (!isUrl ? query : '');
+                    if (searchTerm) {
+                        for (const src of ['ytsearch', 'scsearch', 'ytmsearch'] as const) {
+                            const attempt = await player.search({ query: searchTerm, source: src as any }, client.user).catch(() => null);
+                            if (attempt?.tracks?.length && attempt.loadType !== 'empty' && attempt.loadType !== 'error') {
+                                resSearch = attempt;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (!resSearch?.tracks?.length || resSearch.loadType === 'empty' || resSearch.loadType === 'error') {
+                    const reason = (resSearch as any)?.exception?.message;
+                    sendJson(res, 404, { error: reason ? `Lavalink error: ${reason}` : `No tracks found for "${query}".` });
                     return;
                 }
                 const toAdd = resSearch.loadType === 'playlist' ? resSearch.tracks : [resSearch.tracks[0]];
