@@ -584,15 +584,34 @@ function populateChannelSelects() {
 }
 
 async function connectToBot() {
-  state.url = $('connUrlInput').value.trim();
+  let rawUrl = $('connUrlInput').value.trim().replace(/\/+$/, '');
+  if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+    rawUrl = `http://${rawUrl}`;
+  }
+  $('connUrlInput').value = rawUrl;
+  state.url = rawUrl;
   state.token = $('connTokenInput').value.trim();
-  await window.victusDesktop.saveConfig({ url: state.url, token: state.token });
-  setFeedback('connFeedback', 'Connecting...');
+
+  if (!state.url) {
+    setFeedback('connFeedback', 'Enter your Bot Bridge URL (e.g. http://192.168.1.10:3847).', true);
+    return;
+  }
+  if (!state.token) {
+    setFeedback('connFeedback', 'Enter your API Bearer Token first.', true);
+    return;
+  }
 
   try {
-    const ov = await api('/api/overview');
-    const gData = await api('/api/guilds');
-    const logData = await api('/api/logs');
+    await window.victusDesktop.saveConfig({ url: state.url, token: state.token });
+  } catch {}
+  setFeedback('connFeedback', 'Connecting...');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const ov = await api('/api/overview', { signal: controller.signal });
+    const gData = await api('/api/guilds', { signal: controller.signal });
+    const logData = await api('/api/logs', { signal: controller.signal });
     state.logs = logData.logs || [];
     setConnectionStatus(true, ov.gateway.pingMs, ov.bot.tag);
     renderOverview(ov);
@@ -604,7 +623,13 @@ async function connectToBot() {
     setFeedback('connFeedback', `Connected to ${ov.bot.tag}!`);
   } catch (err) {
     setConnectionStatus(false);
-    setFeedback('connFeedback', err.message, true);
+    const msg =
+      err.name === 'AbortError'
+        ? 'Timed out — check that DASHBOARD_HOST=0.0.0.0 is set on the bot and port 3847 is reachable.'
+        : err.message;
+    setFeedback('connFeedback', msg, true);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -1135,7 +1160,10 @@ function renderCommandChips(filterText = '') {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  await waitForDesktopBridge();
+  const isNativeDesktop = Boolean(window.pywebview?.api);
+  if (!isNativeDesktop) {
+    document.body.classList.add('is-web');
+  }
 
   $('winMinBtn').addEventListener('click', () => window.victusDesktop.minimize());
   $('winMaxBtn').addEventListener('click', () => window.victusDesktop.maximize());
@@ -1573,11 +1601,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('refreshServersBtn').addEventListener('click', loadServers);
   $('clearLogsBtn').addEventListener('click', () => { state.logs = []; renderLogs(); });
 
-  const isNativeDesktop = Boolean(window.pywebview?.api);
-  if (!isNativeDesktop) {
-    document.body.classList.add('is-web');
-  }
-
   const closeMobileSidebar = () => {
     $('appSidebar')?.classList.remove('open');
     $('sidebarBackdrop')?.classList.remove('open');
@@ -1591,15 +1614,26 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderQuickPicks();
   renderLikedSongs();
 
-  const saved = await window.victusDesktop.getConfig();
+  await waitForDesktopBridge();
+  const isDesktopReady = Boolean(window.pywebview?.api);
+  document.body.classList.toggle('is-web', !isDesktopReady);
+
+  let saved = null;
+  try {
+    saved = await window.victusDesktop.getConfig();
+  } catch {}
+  const isHostedHttp =
+    window.location.protocol.startsWith('http') &&
+    window.location.hostname !== 'appassets.androidplatform.net';
+
   if (saved?.url) {
     $('connUrlInput').value = saved.url;
-  } else if (!isNativeDesktop && window.location.protocol.startsWith('http')) {
+  } else if (isHostedHttp) {
     $('connUrlInput').value = window.location.origin;
   }
   if (saved?.token) $('connTokenInput').value = saved.token;
 
-  if (!saved?.token) {
+  if (!saved?.token && isDesktopReady) {
     const detected = await window.victusDesktop.autoDetectBot();
     if (detected?.found) {
       $('connUrlInput').value = detected.url;
@@ -1625,15 +1659,18 @@ async function waitForDesktopBridge() {
     };
     return window.victusDesktop;
   }
-  await new Promise((resolve) => {
-    let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
-    window.addEventListener('pywebviewready', finish, { once: true });
-    const check = setInterval(() => {
-      if (window.victusDesktop || window.pywebview?.api) { clearInterval(check); finish(); }
-    }, 30);
-    setTimeout(() => { clearInterval(check); finish(); }, 2500);
-  });
+  const maybeWebView = !window.location.protocol.startsWith('http');
+  if (maybeWebView) {
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      window.addEventListener('pywebviewready', finish, { once: true });
+      const check = setInterval(() => {
+        if (window.victusDesktop || window.pywebview?.api) { clearInterval(check); finish(); }
+      }, 30);
+      setTimeout(() => { clearInterval(check); finish(); }, 800);
+    });
+  }
   if (!window.victusDesktop && window.pywebview?.api) {
     window.victusDesktop = {
       minimize: () => window.pywebview.api.minimize(),
