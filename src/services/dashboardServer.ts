@@ -292,6 +292,33 @@ export async function startDashboardServer(client: Client<true>): Promise<void> 
         const url = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
         const pathname = url.pathname;
 
+        // Serve mobile-responsive Dashboard Web UI & PWA assets
+        if (req.method === 'GET' && !pathname.startsWith('/api/') && pathname !== '/ws') {
+            const staticMap: Record<string, { file: string; type: string }> = {
+                '/': { file: join(process.cwd(), 'dashboard', 'renderer', 'index.html'), type: 'text/html; charset=utf-8' },
+                '/index.html': { file: join(process.cwd(), 'dashboard', 'renderer', 'index.html'), type: 'text/html; charset=utf-8' },
+                '/styles.css': { file: join(process.cwd(), 'dashboard', 'renderer', 'styles.css'), type: 'text/css; charset=utf-8' },
+                '/app.js': { file: join(process.cwd(), 'dashboard', 'renderer', 'app.js'), type: 'application/javascript; charset=utf-8' },
+                '/manifest.json': { file: join(process.cwd(), 'dashboard', 'renderer', 'manifest.json'), type: 'application/manifest+json; charset=utf-8' },
+                '/assets/victus-logo.png': { file: join(process.cwd(), 'dashboard', 'assets', 'victus-logo.png'), type: 'image/png' },
+                '/assets/icon.png': { file: join(process.cwd(), 'dashboard', 'assets', 'icon.png'), type: 'image/png' },
+            };
+            const target = staticMap[pathname];
+            if (target) {
+                try {
+                    const content = await readFile(target.file);
+                    res.writeHead(200, {
+                        'Content-Type': target.type,
+                        'Cache-Control': 'no-cache',
+                    });
+                    res.end(content);
+                    return;
+                } catch {
+                    // fall through to 404
+                }
+            }
+        }
+
         if (pathname === '/api/health' && req.method === 'GET') {
             sendJson(res, 200, {
                 ok: true,

@@ -1943,3 +1943,181 @@ textarea:focus-visible {
   font-size: 12.5px;
   gap: 8px;
 }
+
+/* ── Mobile & Web PWA Responsive Support ─────────────────────────────────── */
+body.is-web .win-controls {
+  display: none;
+}
+
+.mobile-menu-btn {
+  display: none;
+  border: 1px solid var(--vc-line);
+  background: var(--vc-paper);
+  color: var(--vc-ink);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 19, 31, 0.36);
+  z-index: 44;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    transform: translateX(-105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 16px 0 36px rgba(23, 19, 31, 0.16);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .content-area {
+    padding: 16px 14px 28px;
+  }
+
+  .lavender-band,
+  .two-col-overview,
+  .two-col-equal,
+  .two-col-fields,
+  .music-hero-grid,
+  .lb-overview-grid,
+  .toggle-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .music-search-bar {
+    flex-wrap: wrap;
+  }
+
+  .music-search-pill {
+    min-width: 100%;
+  }
+
+  .music-vc-select {
+    flex: 1;
+    min-width: 135px;
+    width: auto;
+  }
+
+  .quick-picks-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fs-body {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 16px 18px 80px;
+    overflow-y: auto;
+  }
+
+  .fs-player-col {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .fs-cover-box {
+    width: min(62vw, 240px);
+    height: min(62vw, 240px);
+  }
+
+  .fs-side-panel {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 290px;
+  }
+}
+
+@media (max-width: 600px) {
+  .guild-pill .muted-label {
+    display: none;
+  }
+
+  .guild-select {
+    max-width: 112px;
+    font-size: 12px;
+  }
+
+  .island-pill-title {
+    max-width: 96px;
+  }
+
+  .dynamic-island-expanded {
+    width: min(92vw, 370px);
+    padding: 14px 16px;
+  }
+
+  .bottom-player-bar {
+    height: 66px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .bp-left {
+    width: auto;
+    flex: 1;
+  }
+
+  .bp-center {
+    flex: 0 0 auto;
+  }
+
+  .bp-progress-row,
+  #bpShuffleBtn,
+  #bpLoopBtn,
+  .bp-right .muted-label,
+  #bpVolumeSlider,
+  .bp-right [data-jump="music"] {
+    display: none;
+  }
+
+  .bp-right {
+    width: auto;
+    gap: 4px;
+  }
+
+  .fs-lyric-line {
+    font-size: 19px;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Victus Cloud Bot Command Center",
+  "short_name": "Victus Bot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#5B2ACB",
+  "icons": [
+    {
+      "src": "/assets/icon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

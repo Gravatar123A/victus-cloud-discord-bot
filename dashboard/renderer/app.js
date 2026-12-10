@@ -76,6 +76,8 @@ function switchView(viewName) {
     sec.classList.toggle('active', sec.id === `view-${viewName}`);
   });
   $('breadcrumbText').textContent = VIEW_LABELS[viewName] || `Workspace / ${viewName}`;
+  $('appSidebar')?.classList.remove('open');
+  $('sidebarBackdrop')?.classList.remove('open');
 
   if (viewName === 'liked') renderLikedSongs();
   if (!state.connected) return;
@@ -1571,11 +1573,30 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('refreshServersBtn').addEventListener('click', loadServers);
   $('clearLogsBtn').addEventListener('click', () => { state.logs = []; renderLogs(); });
 
+  const isNativeDesktop = Boolean(window.pywebview?.api);
+  if (!isNativeDesktop) {
+    document.body.classList.add('is-web');
+  }
+
+  const closeMobileSidebar = () => {
+    $('appSidebar')?.classList.remove('open');
+    $('sidebarBackdrop')?.classList.remove('open');
+  };
+  $('mobileMenuBtn')?.addEventListener('click', () => {
+    const open = $('appSidebar')?.classList.toggle('open');
+    $('sidebarBackdrop')?.classList.toggle('open', Boolean(open));
+  });
+  $('sidebarBackdrop')?.addEventListener('click', closeMobileSidebar);
+
   renderQuickPicks();
   renderLikedSongs();
 
   const saved = await window.victusDesktop.getConfig();
-  if (saved?.url) $('connUrlInput').value = saved.url;
+  if (saved?.url) {
+    $('connUrlInput').value = saved.url;
+  } else if (!isNativeDesktop && window.location.protocol.startsWith('http')) {
+    $('connUrlInput').value = window.location.origin;
+  }
   if (saved?.token) $('connTokenInput').value = saved.token;
 
   if (!saved?.token) {
