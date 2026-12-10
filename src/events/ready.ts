@@ -15,6 +15,7 @@ import { sendAuditLog, sendNotificationDM } from '../utils/auditing.js';
 import type { Event } from '../types/index.js';
 import { registerApplicationCommands } from '../utils/registerCommands.js';
 import { startUptimeHeartbeat } from '../services/uptimeHeartbeat.js';
+import { startDashboardServer } from '../services/dashboardServer.js';
 import { startGiveawayScheduler } from '../commands/giveaway.js';
 import { updateServerStats } from '../commands/serverstats.js';
 import { setGuildInvites, type CachedInvite } from '../services/inviteCache.js';
@@ -281,6 +282,7 @@ export const readyEvent: Event = {
         // some Pterodactyl images do not ship the native canvas binding. The music
         // renderer already falls back to the text panel when a card is requested.
         logger.info(`Serving ${client.guilds.cache.size} guilds`);
+        await startDashboardServer(client);
         startTicketRetention(client);
 
         const ticketGuildId = config.bot.supportGuildId || config.discord.guildId;

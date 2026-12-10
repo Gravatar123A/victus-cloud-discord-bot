@@ -1575,15 +1575,24 @@ async function sendTicketArchiveSummary(interaction: any, ticket: Ticket, settin
     });
 
     const unix = Math.floor(Date.now() / 1000);
+    const transcriptContainer = new ContainerBuilder()
+        .setAccentColor(ComponentsV2.Accents.primary)
+        .addTextDisplayComponents(
+            ComponentsV2.text(
+                `## 🧾 Ticket Transcript — #${ticket.ticket_number}\n` +
+                `🎟️ **Category:** ${ticket.category?.emoji || '🗂️'} ${ticket.category?.name || 'General'}\n` +
+                `📝 **Subject:** ${ticket.subject || '—'}\n` +
+                `👤 **Owner:** ${ticket.discord_id ? `<@${ticket.discord_id}>` : ownerLine}\n` +
+                `🛡️ **Closed by:** <@${interaction.user.id}>  •  🕒 <t:${unix}:F>\n` +
+                `💬 **Messages:** ${lines.length}\n\n` +
+                `-# Open the attached transcript to review the full ticket history.`
+            )
+        );
+
     await transcriptChannel.send({
-        content:
-            `## 🧾 Ticket Transcript — #${ticket.ticket_number}\n` +
-            `🎟️ **Category:** ${ticket.category?.emoji || '🗂️'} ${ticket.category?.name || 'General'}\n` +
-            `📝 **Subject:** ${ticket.subject || '—'}\n` +
-            `👤 **Owner:** ${ticket.discord_id ? `<@${ticket.discord_id}>` : ownerLine}\n` +
-            `🛡️ **Closed by:** <@${interaction.user.id}>  •  🕒 <t:${unix}:F>\n` +
-            `💬 **Messages:** ${lines.length}`,
+        components: [transcriptContainer],
         files: [file],
+        flags: ComponentsV2.IS_COMPONENTS_V2,
         allowedMentions: { parse: [] },
     }).catch(() => undefined);
 }

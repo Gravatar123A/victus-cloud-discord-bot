@@ -1,9 +1,12 @@
 import { rpsCommand, ticTacToeCommand, connect4Command } from './pvp.js';
-import { Client, Collection } from 'discord.js';
+import { Client, Collection, SlashCommandBuilder } from 'discord.js';
 import type { Command } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
 // Import commands
+import { slapCommand, punchCommand, kissCommand, murderCommand, marryCommand } from './oldfun.js';
+import { buildParents } from './parents.js';
+import { funCommand } from './fun.js';
 import { linkCommand } from './link.js';
 import { unlinkCommand } from './unlink.js';
 import { serversCommand } from './servers.js';
@@ -79,7 +82,6 @@ import { coinCommand } from './coin.js';
 import { reputationCommand, repViewCommand } from './reputation.js';
 
 
-
 // Viral Expansion Engine commands
 import { ownerStatsCommand } from './ownerStats.js';
 import { hostPromoCommand, freeServerCommand } from './hostPromo.js';
@@ -102,6 +104,12 @@ export const commands = new Collection<string, Command>();
 // Register all commands
 const allCommands: Command[] = [
     rpsCommand, ticTacToeCommand, connect4Command,
+    slapCommand,
+    punchCommand,
+    kissCommand,
+    murderCommand,
+    marryCommand,
+    funCommand,
     pingCommand,
     pingAdminCommand,
     staffaiCommand,
@@ -213,20 +221,6 @@ const allCommands: Command[] = [
 ];
 
 
-for (const command of allCommands) {
-    commands.set(command.data.name, command);
-}
-
-/**
- * Load commands into the client
- */
-export async function loadCommands(client: Client): Promise<void> {
-    for (const [name, command] of commands) {
-        client.commands.set(name, command);
-        logger.debug(`Loaded command: ${name}`);
-    }
-}
-
 /**
  * Command names meant to work globally and in DMs.
  * All other commands are server-only (registered per-guild with dm_permission: false).
@@ -253,15 +247,40 @@ export const GLOBAL_COMMAND_NAMES = [
     'mine',
     'fish',
     'sell',
-    'craft',
+    'fun',
 ] as const;
+
+// Merge same-category commands into a few parent commands so Discord does not
+// hit the 100 slash-command limit per guild.
+const { parents: mergedParents, mergedChildNames } = buildParents(
+    allCommands,
+    new Set<string>(GLOBAL_COMMAND_NAMES),
+    (name) => commands.get(name),
+);
+
+/** Every top-level slash command that gets registered (old names are merged away). */
+const catalog: Command[] = [...allCommands, ...mergedParents];
+
+for (const command of catalog) {
+    commands.set(command.data.name, command);
+}
+
+/**
+ * Load commands into the client
+ */
+export async function loadCommands(client: Client): Promise<void> {
+    for (const [name, command] of commands) {
+        client.commands.set(name, command);
+        logger.debug(`Loaded command: ${name}`);
+    }
+}
 
 /**
  * Get all command data for registration (complete catalog)
  */
 export function getCommandData() {
-    return allCommands
-        .filter((cmd) => !cmd.data.name.startsWith('_'))
+    return catalog
+        .filter((cmd) => !cmd.data.name.startsWith('_') && !mergedChildNames.has(cmd.data.name))
         .map((cmd) => cmd.data.toJSON());
 }
 
@@ -269,8 +288,8 @@ export function getCommandData() {
  * Get Global (DM-enabled) command payloads with dm_permission: true
  */
 export function getGlobalCommandData() {
-    return allCommands
-        .filter((cmd) => !cmd.data.name.startsWith('_') && (GLOBAL_COMMAND_NAMES as readonly string[]).includes(cmd.data.name))
+    return catalog
+        .filter((cmd) => !cmd.data.name.startsWith('_') && !mergedChildNames.has(cmd.data.name) && (GLOBAL_COMMAND_NAMES as readonly string[]).includes(cmd.data.name))
         .map((cmd) => {
             const json = cmd.data.toJSON();
             return { ...json, dm_permission: true };
@@ -281,10 +300,38 @@ export function getGlobalCommandData() {
  * Get Guild-only (server-scoped) command payloads with dm_permission: false
  */
 export function getGuildCommandData() {
-    return allCommands
-        .filter((cmd) => !cmd.data.name.startsWith('_') && !(GLOBAL_COMMAND_NAMES as readonly string[]).includes(cmd.data.name))
+    return catalog
+        .filter((cmd) => !cmd.data.name.startsWith('_') && !mergedChildNames.has(cmd.data.name) && !(GLOBAL_COMMAND_NAMES as readonly string[]).includes(cmd.data.name))
         .map((cmd) => {
             const json = cmd.data.toJSON();
             return { ...json, dm_permission: false };
         });
+}
+
+/**
+ * Build a compact sub-command tree for a heavy parent command.
+ * The parent keeps one top-level entry in the command inventory.
+ * Its real behavior moves into named sub-commands under that parent.
+ */
+export function makeSubcommandPayload(
+    parentName: string,
+    description: string,
+    subcommands: { name: string; description: string }[],
+) {
+    return new SlashCommandBuilder()
+        .setName(parentName)
+        .setDescription(description)
+        .addSubcommandGroup(
+            group => {
+                for (const sub of subcommands) {
+                    group.addSubcommand(
+                        subCmd => subCmd
+                            .setName(sub.name)
+                            .setDescription(sub.description)
+                    );
+                }
+                return group;
+            },
+        )
+        .toJSON();
 }

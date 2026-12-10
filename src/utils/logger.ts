@@ -66,6 +66,49 @@ export const logger = winston.createLogger({
     ],
 });
 
+export interface DashboardLogEntry {
+    id: number;
+    timestamp: string;
+    level: string;
+    message: string;
+}
+
+const MAX_LOG_BUFFER = 200;
+let logSeq = 0;
+const recentLogs: DashboardLogEntry[] = [];
+const logSubscribers = new Set<(entry: DashboardLogEntry) => void>();
+
+export function getRecentLogs(): DashboardLogEntry[] {
+    return [...recentLogs];
+}
+
+export function subscribeLogs(listener: (entry: DashboardLogEntry) => void): () => void {
+    logSubscribers.add(listener);
+    return () => {
+        logSubscribers.delete(listener);
+    };
+}
+
+logger.on('data', (info: any) => {
+    const entry: DashboardLogEntry = {
+        id: ++logSeq,
+        timestamp: String(info?.timestamp || new Date().toISOString().replace('T', ' ').slice(0, 19)),
+        level: String(info?.level || 'info').toUpperCase(),
+        message: cleanLogText(info?.stack || info?.message || ''),
+    };
+    recentLogs.push(entry);
+    if (recentLogs.length > MAX_LOG_BUFFER) {
+        recentLogs.splice(0, recentLogs.length - MAX_LOG_BUFFER);
+    }
+    for (const sub of logSubscribers) {
+        try {
+            sub(entry);
+        } catch {
+            // ignore subscriber errors
+        }
+    }
+});
+
 // Log uncaught exceptions
 process.on('uncaughtException', (error) => {
     logger.error('Uncaught Exception:', error);

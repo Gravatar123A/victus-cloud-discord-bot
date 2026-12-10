@@ -291,4 +291,11 @@ export const config = {
     builtbybit: {
         apiToken: process.env.BUILTBYBIT_API_TOKEN || process.env.BUILTBYBIT_TOKEN || '',
     },
+    // Desktop Dashboard Bridge (HTTP + WebSocket API for Victus Bot Dashboard .exe)
+    dashboard: {
+        enabled: process.env.DASHBOARD_ENABLED !== 'false',
+        host: process.env.DASHBOARD_HOST || '127.0.0.1',
+        port: parseInt(process.env.DASHBOARD_PORT || '3847', 10),
+        token: (process.env.DASHBOARD_API_TOKEN || '').trim(),
+    },
 };

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Victus Cloud — Bot Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-main-row">
+      <!-- Left Sidebar (Pale Lavender #F5F1FF) -->
+      <aside class="sidebar">
+        <div class="brand-row pywebview-drag-region">
+          <img src="../assets/victus-logo.png" width="28" height="28" alt="Victus Cloud" class="brand-img" />
+          <span class="brand-name">Victus Cloud</span>
+        </div>
+
+        <div class="quick-search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="#68616F" stroke-width="1.8" />
+            <path d="M20 20L16.2 16.2" stroke="#68616F" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <input id="quickJumpInput" type="text" placeholder="Search commands..." class="quick-search-input" />
+          <span class="kbd-chip">Ctrl K</span>
+        </div>
+
+        <div class="nav-scroll">
+          <div class="nav-group">
+            <div class="nav-heading">Workspace</div>
+            <button class="nav-item active" data-view="overview">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3L21 10.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Overview</span>
+            </button>
+            <button class="nav-item" data-view="music">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18V6L20 4V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Music Studio</span>
+            </button>
+            <button class="nav-item" data-view="liked">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 20.5S4 14.8 4 9.5C4 6.8 6.1 5 8.5 5c1.6 0 2.9.9 3.5 2 .6-1.1 1.9-2 3.5-2C17.9 5 20 6.8 20 9.5c0 5.3-8 11-8 11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Liked Songs</span>
+            </button>
+            <button class="nav-item" data-view="servers">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Servers</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-heading">Discord Controls</div>
+            <button class="nav-item" data-view="announce">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 11v2a2 2 0 0 0 2 2h2l6 4V5L7 9H5a2 2 0 0 0-2 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Messages &amp; DMs</span>
+            </button>
+            <button class="nav-item" data-view="events">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M2 7h20v5H2zM12 22V7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Polls &amp; Giveaways</span>
+            </button>
+            <button class="nav-item" data-view="moderation">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3L4 6.5V12c0 4.8 3.4 8.4 8 9.5 4.6-1.1 8-4.7 8-9.5V6.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Moderation &amp; Config</span>
+            </button>
+            <button class="nav-item" data-view="leaderboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 21V11H4v10h4Zm6 0V3h-4v18h4Zm6 0v-7h-4v7h4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Leaderboard &amp; Boss</span>
+            </button>
+            <button class="nav-item" data-view="economy">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M9.5 10.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Economy &amp; Commands</span>
+            </button>
+            <button class="nav-item" data-view="ai">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Support &amp; AI</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-heading">System</div>
+            <button class="nav-item" data-view="console">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 9l3 3-3 3M12 15h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Live Logs</span>
+            </button>
+            <button class="nav-item" data-view="connection">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Connection</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="bot-profile-card" data-jump="connection" title="Manage bot connection">
+          <img src="../assets/victus-logo.png" width="32" height="32" alt="Bot" class="bot-avatar-sm" />
+          <div class="bot-profile-meta">
+            <strong id="sidebarBotTag">Victus Bot</strong>
+            <span class="bot-status-inline">
+              <span class="dot" id="sidebarDot"></span>
+              <span id="sidebarConnText">Disconnected</span>
+            </span>
+          </div>
+        </button>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-col">
+        <!-- Top Bar with Dynamic Island Music Pill -->
+        <header class="topbar pywebview-drag-region">
+          <div class="topbar-left">
+            <span class="breadcrumb" id="breadcrumbText">Workspace / Overview</span>
+          </div>
+
+          <!-- Dynamic Island Music Pill (Always accessible!) -->
+          <div class="island-anchor">
+            <button class="dynamic-island-pill" id="islandToggleBtn" title="Open Dynamic Island Music Widget">
+              <span class="island-art-dot" id="islandMiniArt">♪</span>
+              <span class="island-pill-title" id="islandMiniTitle">No song playing</span>
+              <span class="island-wave" id="islandWave">
+                <i></i><i></i><i></i><i></i>
+              </span>
+            </button>
+
+            <!-- Expanded Dynamic Island Widget -->
+            <div class="dynamic-island-expanded" id="islandDropdown">
+              <div class="island-exp-top">
+                <div class="island-exp-art-wrap" id="islandExpArt">♪</div>
+                <div class="island-exp-meta">
+                  <strong id="islandExpTitle">Nothing playing</strong>
+                  <span id="islandExpArtist">Pick a song in Music Studio</span>
+                </div>
+                <div class="island-wave active" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="island-prog-row">
+                <span class="mono-xs" id="islandElapsed">0:00</span>
+                <div class="island-prog-track" id="islandProgTrack" title="Click to seek"><div class="island-prog-fill" id="islandProgFill" style="width:0%"></div></div>
+                <span class="mono-xs" id="islandRemain">0:00</span>
+              </div>
+              <div class="island-ctrl-row">
+                <button class="island-ic-btn" id="islandStarBtn" title="Like song">★</button>
+                <button class="island-ic-btn" id="islandPrevBtn" title="Previous">◀◀</button>
+                <button class="island-ic-btn play-main" id="islandPlayBtn" title="Play / Pause">▶</button>
+                <button class="island-ic-btn" id="islandNextBtn" title="Skip">▶▶</button>
+                <button class="island-ic-btn" id="islandOpenStudioBtn" title="Open Music Studio">♫</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="guild-pill">
+              <span class="muted-label">Guild:</span>
+              <select id="guildSwitcher" class="guild-select" aria-label="Select Discord guild">
+                <option value="">Not connected</option>
+              </select>
+            </div>
+            <div class="win-controls">
+              <button id="winMinBtn" class="win-btn" title="Minimize" aria-label="Minimize">─</button>
+              <button id="winMaxBtn" class="win-btn" title="Maximize" aria-label="Maximize">□</button>
+              <button id="winCloseBtn" class="win-btn win-close" title="Close" aria-label="Close">✕</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="content-area">
+          <!-- VIEW: OVERVIEW -->
+          <section class="view active" id="view-overview">
+            <div class="page-head">
+              <div>
+                <h1>Bot Command Center</h1>
+                <p>Control Discord music, servers, polls, giveaways, moderation, and Victus AI from one place.</p>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn-secondary" id="syncCommandsBtn">Sync Commands</button>
+                <button class="btn btn-yellow" data-jump="music">Open Music Studio</button>
+              </div>
+            </div>
+
+            <div class="lavender-band">
+              <div class="stat-card">
+                <span class="stat-label">Connected Guilds</span>
+                <strong class="stat-value" id="kpiGuilds">—</strong>
+                <span class="stat-note" id="kpiCommandsSub">Waiting for handshake</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total Members</span>
+                <strong class="stat-value" id="kpiMembers">—</strong>
+                <span class="stat-note" id="kpiUptimeSub">Uptime: —</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Lavalink Audio</span>
+                <strong class="stat-value" id="kpiNodes">—</strong>
+                <span class="stat-note" id="kpiPlayersSub">0 active players</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Gateway Latency</span>
+                <strong class="stat-value" id="kpiPing">— ms</strong>
+                <span class="stat-note" id="kpiBotSub">Local bridge</span>
+              </div>
+            </div>
+
+            <div class="two-col-overview">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Bot Modules</h2>
+                  <span class="muted-label">Quick navigation</span>
+                </div>
+                <div class="module-list">
+                  <button class="module-row" data-jump="music">
+                    <div class="module-ico">♫</div>
+                    <div class="module-info"><strong>Music &amp; Voice Studio</strong><span>Search songs, browse shelves, and play directly in voice</span></div>
+                    <span class="link-purple">Open →</span>
+                  </button>
+                  <button class="module-row" data-jump="events">
+                    <div class="module-ico">🎁</div>
+                    <div class="module-info"><strong>Polls &amp; Giveaways</strong><span>Create interactive Discord polls and giveaway drops</span></div>
+                    <span class="link-purple">Open →</span>
+                  </button>
+                  <button class="module-row" data-jump="servers">
+                    <div class="module-ico">🖥</div>
+                    <div class="module-info"><strong>Pterodactyl Server Control</strong><span>Power actions, live CPU/RAM metrics, and console</span></div>
+                    <span class="link-purple">Open →</span>
+                  </button>
+                  <button class="module-row" data-jump="moderation">
+                    <div class="module-ico">🛡</div>
+                    <div class="module-info"><strong>Moderation, Presence &amp; Config</strong><span>Timeout/kick/ban members, bot status, and guild prefix</span></div>
+                    <span class="link-purple">Open →</span>
+                  </button>
+                  <button class="module-row" data-jump="leaderboard">
+                    <div class="module-ico">🏆</div>
+                    <div class="module-info"><strong>Leaderboard &amp; World Boss</strong><span>View community XP rankings and live World Boss HP</span></div>
+                    <span class="link-purple">Open →</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card activity-card">
+                <div class="card-head">
+                  <h2>Gateway Activity</h2>
+                  <span class="health-pill" id="healthPill"><span class="dot"></span><span id="healthPillText">Offline</span></span>
+                </div>
+                <div class="log-box" id="overviewTerminal"><div class="log-entry muted">Waiting for bot connection...</div></div>
+                <div class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-jump="console">View Full Logs</button>
+                  <button class="btn btn-secondary btn-sm" data-jump="connection">Connection Settings</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: MUSIC STUDIO (Matches Reference + Dynamic Island!) -->
+          <section class="view" id="view-music">
+            <div class="music-search-bar">
+              <div class="music-search-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#68616F" stroke-width="1.8"/><path d="M20 20L16.2 16.2" stroke="#68616F" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input id="musicQueryInput" type="text" class="quick-search-input" placeholder="Search songs, artists, or paste Spotify / YouTube link..." />
+              </div>
+              <select id="musicVoiceSelect" class="input music-vc-select" title="Target Voice Channel"></select>
+              <select id="musicTextSelect" class="input music-vc-select" title="Text Channel"></select>
+              <button class="btn btn-secondary btn-sm" id="musicSearchBtn">Search</button>
+              <button class="btn btn-primary btn-sm" id="musicPlayDirectBtn">Play in Voice</button>
+              <button class="btn btn-yellow btn-sm" id="openFullscreenMusicBtn" title="Full-Screen Music Mode">⤢ Full Screen</button>
+            </div>
+            <span id="musicFeedback" class="feedback-text"></span>
+
+            <!-- Dynamic Island Hero Card + Quick Picks Side-by-Side -->
+            <div class="music-hero-grid">
+              <div class="dynamic-island-hero" id="musicHeroIsland">
+                <div class="island-exp-top">
+                  <div class="island-exp-art-wrap" id="heroArtWrap">♪</div>
+                  <div class="island-exp-meta">
+                    <strong id="heroTrackTitle">No Track Playing</strong>
+                    <span id="heroTrackArtist">Pick a song below or search above</span>
+                  </div>
+                  <div class="island-wave active"><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="island-prog-row">
+                  <span class="mono-xs" id="heroElapsed">0:00</span>
+                  <div class="island-prog-track" id="heroProgTrack" title="Click to seek"><div class="island-prog-fill" id="heroProgFill" style="width:0%"></div></div>
+                  <span class="mono-xs" id="heroRemain">0:00</span>
+                </div>
+                <div class="island-ctrl-row">
+                  <button class="island-ic-btn" id="heroStarBtn" title="Like current track">★</button>
+                  <button class="island-ic-btn" id="heroPrevBtn" title="Previous">◀◀</button>
+                  <button class="island-ic-btn play-main" id="heroPlayBtn" title="Play / Pause">▶</button>
+                  <button class="island-ic-btn" id="heroNextBtn" title="Skip">▶▶</button>
+                  <button class="island-ic-btn" id="heroStopBtn" title="Disconnect">■</button>
+                </div>
+              </div>
+
+              <div class="lavender-card stack-10">
+                <div class="card-head" style="margin-bottom:4px">
+                  <h3>Quick picks</h3>
+                  <div class="row-actions">
+                    <button class="circle-arrow" id="qpLeftBtn" aria-label="Scroll left">‹</button>
+                    <button class="circle-arrow" id="qpRightBtn" aria-label="Scroll right">›</button>
+                  </div>
+                </div>
+                <div class="quick-picks-grid" id="quickPicksContainer">
+                  <p class="muted-label">Like a few songs (♥ / ★) and they will show up here for one-click playback.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search Results Shelf (shown when searching) -->
+            <div class="stack-10" id="searchResultsShelf" style="display:none">
+              <div class="card-head" style="margin-bottom:0">
+                <h2>Search Results</h2>
+                <button class="btn btn-secondary btn-sm" id="clearSearchBtn">Clear</button>
+              </div>
+              <div class="album-shelf" id="musicSearchResults"></div>
+            </div>
+
+            <!-- Curated Music Shelves -->
+            <div id="musicShelvesContainer" class="stack-16">
+              <div class="card">
+                <p class="muted-label">Loading curated shelves from Lavalink...</p>
+              </div>
+            </div>
+
+            <!-- Active Queue Drawer Card -->
+            <div class="card stack-10" id="musicQueueCard">
+              <div class="card-head" style="margin-bottom:0">
+                <h3>Up Next Queue</h3>
+                <button class="btn btn-secondary btn-sm" id="refreshMusicBtn">Refresh</button>
+              </div>
+              <div id="musicQueueList" class="stack-10">
+                <p class="muted-label">Queue is empty.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: LIKED SONGS -->
+          <section class="view" id="view-liked">
+            <div class="page-head">
+              <div>
+                <h1>Liked Songs</h1>
+                <p>Your starred favorites — click any track to play it immediately in Discord Voice.</p>
+              </div>
+              <button class="btn btn-primary" id="playAllLikedBtn">Play All in Voice</button>
+            </div>
+            <div class="card stack-10" id="likedSongsContainer">
+              <p class="muted-label">No liked songs yet. Click ★ or ♥ on any track to save it here.</p>
+            </div>
+          </section>
+
+          <!-- VIEW: SERVERS -->
+          <section class="view" id="view-servers">
+            <div class="page-head">
+              <div><h1>Pterodactyl Servers</h1><p>Live server CPU/RAM resources, power signals, and console commands.</p></div>
+              <button class="btn btn-secondary" id="refreshServersBtn">Refresh Servers</button>
+            </div>
+            <div class="card" id="serversContainer"><p class="muted-label">Connect to load Pterodactyl servers.</p></div>
+          </section>
+
+          <!-- VIEW: MESSAGES, EMBEDS, DMs & FUN -->
+          <section class="view" id="view-announce">
+            <div class="page-head">
+              <div><h1>Messages, Embeds, DMs &amp; Fun</h1><p>Broadcast embeds, plain messages, member DMs, or non-repeating fun GIFs.</p></div>
+            </div>
+            <div class="two-col-equal">
+              <div class="card stack-16">
+                <h2>Channel Message / Embed</h2>
+                <div class="two-col-fields">
+                  <label class="field"><span>Target Channel</span><select id="announceChannelSelect" class="input"></select></label>
+                  <label class="field"><span>Format</span><select id="announceTypeSelect" class="input"><option value="info">Embed — Brand Purple</option><option value="success">Embed — Success</option><option value="warning">Embed — Warning</option><option value="error">Embed — Alert</option><option value="plain">Plain Text Message</option></select></label>
+                </div>
+                <label class="field"><span>Title</span><input id="announceTitleInput" class="input" type="text" placeholder="Victus Cloud Announcement" /></label>
+                <label class="field"><span>Message</span><textarea id="announceMessageInput" class="input textarea" rows="4" placeholder="Write your message..."></textarea></label>
+                <div class="row-actions"><button class="btn btn-primary" id="sendAnnounceBtn">Send to Discord</button><span id="announceFeedback" class="feedback-text"></span></div>
+              </div>
+              <div class="stack-16">
+                <div class="card stack-16">
+                  <h2>Send Official DM</h2>
+                  <div class="two-col-fields">
+                    <label class="field"><span>User ID</span><input id="dmUserIdInput" class="input mono" type="text" placeholder="Paste ID or pick member" /></label>
+                    <label class="field"><span>Pick Member</span><select id="dmMemberSelect" class="input"></select></label>
+                  </div>
+                  <label class="field"><span>DM Message</span><textarea id="dmMessageInput" class="input textarea" rows="2" placeholder="Hello from Victus Cloud!"></textarea></label>
+                  <div class="row-actions"><button class="btn btn-primary btn-sm" id="sendDmBtn">Send DM</button><span id="dmFeedback" class="feedback-text"></span></div>
+                </div>
+                <div class="card stack-16">
+                  <h2>Send Fun Action GIF</h2>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Action</span><select id="funActionSelect" class="input"><option value="slap">Slap</option><option value="punch">Punch</option><option value="murder">Murder</option><option value="kiss">Kiss</option><option value="marry">Marry</option></select></label>
+                    <label class="field"><span>Target Member</span><select id="funTargetSelect" class="input"></select></label>
+                  </div>
+                  <div class="row-actions"><button class="btn btn-yellow btn-sm" id="sendFunBtn">Trigger Fun GIF</button><span id="funFeedback" class="feedback-text"></span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: POLLS & GIVEAWAYS -->
+          <section class="view" id="view-events">
+            <div class="page-head">
+              <div><h1>Polls &amp; Giveaways</h1><p>Launch interactive native Discord polls and timed giveaway posts from the dashboard.</p></div>
+            </div>
+            <div class="two-col-equal">
+              <div class="card stack-16">
+                <h2>Create Discord Poll</h2>
+                <div class="two-col-fields">
+                  <label class="field"><span>Target Channel</span><select id="pollChannelSelect" class="input"></select></label>
+                  <label class="field"><span>Duration (hours)</span><input id="pollHoursInput" class="input" type="number" value="24" min="1" max="168" /></label>
+                </div>
+                <label class="field"><span>Poll Question</span><input id="pollQuestionInput" class="input" type="text" placeholder="Which game server should we launch next?" /></label>
+                <label class="field"><span>Options (one per line)</span><textarea id="pollOptionsInput" class="input textarea" rows="4" placeholder="Minecraft Survival&#10;Palworld&#10;Terraria"></textarea></label>
+                <div class="row-actions"><button class="btn btn-primary" id="createPollBtn">Post Poll</button><span id="pollFeedback" class="feedback-text"></span></div>
+              </div>
+
+              <div class="card stack-16">
+                <h2>Create Giveaway</h2>
+                <div class="two-col-fields">
+                  <label class="field"><span>Target Channel</span><select id="giveawayChannelSelect" class="input"></select></label>
+                  <label class="field"><span>Winners</span><input id="giveawayWinnersInput" class="input" type="number" value="1" min="1" max="20" /></label>
+                </div>
+                <div class="two-col-fields">
+                  <label class="field"><span>Prize</span><input id="giveawayPrizeInput" class="input" type="text" placeholder="1 Month Pro Cloud Plan" /></label>
+                  <label class="field"><span>Duration (minutes)</span><input id="giveawayMinutesInput" class="input" type="number" value="60" min="1" /></label>
+                </div>
+                <label class="field"><span>Note (optional)</span><input id="giveawayNoteInput" class="input" type="text" placeholder="Hosted by Victus Cloud staff" /></label>
+                <div class="row-actions"><button class="btn btn-yellow" id="createGiveawayBtn">Launch Giveaway</button><span id="giveawayFeedback" class="feedback-text"></span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: MODERATION & CONFIG -->
+          <section class="view" id="view-moderation">
+            <div class="page-head">
+              <div><h1>Moderation, Security &amp; Config</h1><p>Configure AutoMod, Anti-Nuke, Tickets, Welcome, Audit Logs, Bot Presence, and Member Moderation.</p></div>
+              <button class="btn btn-secondary" id="reloadGuildSettingsBtn">Reload Guild Data</button>
+            </div>
+
+            <div class="subtab-bar" id="modSubtabs">
+              <button class="subtab-btn active" data-modtab="general">General &amp; Members</button>
+              <button class="subtab-btn" data-modtab="automod">AutoMod</button>
+              <button class="subtab-btn" data-modtab="antinuke">Anti-Nuke</button>
+              <button class="subtab-btn" data-modtab="tickets">Tickets</button>
+              <button class="subtab-btn" data-modtab="extras">Welcome &amp; Logs</button>
+            </div>
+
+            <!-- SUBTAB: GENERAL & MEMBERS -->
+            <div class="mod-tab-pane active" id="modpane-general">
+              <div class="two-col-equal">
+                <div class="card stack-16">
+                  <h2>Guild Settings</h2>
+                  <label class="field"><span>Command Prefix</span><input id="settingPrefixInput" class="input mono" type="text" placeholder="!" /></label>
+                  <label class="field"><span>AI Auto-Reply Channel</span><select id="settingAiChannelSelect" class="input"></select></label>
+                  <label class="field"><span>Suggestions Channel</span><select id="settingSuggestionChannelSelect" class="input"></select></label>
+                  <div class="row-actions"><button class="btn btn-primary" id="saveGuildSettingsBtn">Save Settings</button><span id="settingsFeedback" class="feedback-text"></span></div>
+                  <div class="divider"></div>
+                  <h2>Bot Presence &amp; Status</h2>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Status</span><select id="presenceStatusSelect" class="input"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option></select></label>
+                    <label class="field"><span>Activity Type</span><select id="presenceTypeSelect" class="input"><option value="watching">Watching</option><option value="playing">Playing</option><option value="listening">Listening</option><option value="competing">Competing</option></select></label>
+                  </div>
+                  <label class="field"><span>Status Text</span><input id="presenceTextInput" class="input" type="text" placeholder="Victus Cloud | /help" /></label>
+                  <div class="row-actions"><button class="btn btn-secondary" id="updatePresenceBtn">Update Bot Status</button><span id="presenceFeedback" class="feedback-text"></span></div>
+                </div>
+                <div class="card stack-16">
+                  <div class="card-head"><h2>Member Moderation</h2><button class="btn btn-secondary btn-sm" id="loadMembersBtn">Refresh</button></div>
+                  <input id="memberSearchInput" class="input" type="text" placeholder="Filter members by name or ID..." />
+                  <span id="modFeedback" class="feedback-text"></span>
+                  <div id="membersListContainer" class="members-list"><p class="muted-label">Click Refresh to load guild members.</p></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: AUTOMOD -->
+            <div class="mod-tab-pane" id="modpane-automod">
+              <div class="two-col-equal">
+                <div class="card stack-16">
+                  <div class="card-head">
+                    <h2>AutoMod Core &amp; Raid Protection</h2>
+                    <label class="toggle-chip"><input type="checkbox" id="amEnabledChk" /> <span>Master Enabled</span></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Log Channel</span><select id="amLogChannelSelect" class="input"></select></label>
+                    <label class="field"><span>DM User on Action</span><select id="amDmSelect" class="input"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Warns Before Timeout</span><input id="amWarnThreshold" class="input" type="number" min="1" max="20" value="3" /></label>
+                    <label class="field"><span>Suspensions Before Ban</span><input id="amSuspThreshold" class="input" type="number" min="1" max="10" value="3" /></label>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="card-head">
+                    <h3>Raid Protection</h3>
+                    <label class="toggle-chip"><input type="checkbox" id="amRaidEnabledChk" /> <span>Raid Mode</span></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Join Threshold</span><input id="amRaidJoinThreshold" class="input" type="number" min="2" max="100" value="10" /></label>
+                    <label class="field"><span>Window (seconds)</span><input id="amRaidWindowSec" class="input" type="number" min="5" max="120" value="15" /></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Lockdown (minutes)</span><input id="amRaidLockdownMin" class="input" type="number" min="1" max="120" value="10" /></label>
+                    <label class="field"><span>Raid Action</span><select id="amRaidAction" class="input"><option value="timeout">Timeout</option><option value="kick">Kick</option><option value="ban">Ban</option></select></label>
+                  </div>
+                  <div class="row-actions">
+                    <button class="btn btn-primary" id="saveAutomodBtn">Save AutoMod Config</button>
+                    <button class="btn btn-secondary btn-sm" id="resetAutomodBtn">Reset Defaults</button>
+                    <span id="automodFeedback" class="feedback-text"></span>
+                  </div>
+                </div>
+
+                <div class="card stack-16">
+                  <h2>Filters (12 Rules)</h2>
+                  <div id="automodFiltersList" class="stack-10"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: ANTINUKE -->
+            <div class="mod-tab-pane" id="modpane-antinuke">
+              <div class="card stack-16">
+                <div class="card-head">
+                  <div>
+                    <h2>Anti-Nuke Protection</h2>
+                    <p class="muted-label">Protect your server from unauthorized mass bans, kicks, channel/role deletions, and guild tampering.</p>
+                  </div>
+                  <label class="toggle-chip"><input type="checkbox" id="anEnabledChk" /> <span>Anti-Nuke Master Enabled</span></label>
+                </div>
+                <div id="antinukeGrid" class="toggle-grid"></div>
+                <div class="row-actions">
+                  <button class="btn btn-primary" id="saveAntinukeBtn">Save Anti-Nuke Config</button>
+                  <span id="antinukeFeedback" class="feedback-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: TICKETS -->
+            <div class="mod-tab-pane" id="modpane-tickets">
+              <div class="two-col-equal">
+                <div class="card stack-16">
+                  <h2>Ticket System Settings</h2>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Ticket Panel Channel</span><select id="tkPanelChannelSelect" class="input"></select></label>
+                    <label class="field"><span>Parent Category</span><select id="tkParentCategorySelect" class="input"></select></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Archive / Transcript Channel</span><select id="tkArchiveChannelSelect" class="input"></select></label>
+                    <label class="field"><span>Ticket Log Channel</span><select id="tkLogChannelSelect" class="input"></select></label>
+                  </div>
+                  <div class="row-actions" style="gap:18px">
+                    <label class="toggle-chip"><input type="checkbox" id="tkUserCloseChk" /> <span>Allow User Close</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="tkUserReopenChk" /> <span>Allow User Reopen</span></label>
+                  </div>
+                  <div class="row-actions">
+                    <button class="btn btn-primary" id="saveTicketsBtn">Save Ticket Settings</button>
+                    <button class="btn btn-yellow btn-sm" id="postTicketPanelBtn">Post Ticket Panel</button>
+                    <span id="ticketsFeedback" class="feedback-text"></span>
+                  </div>
+                </div>
+
+                <div class="card stack-16">
+                  <h2>Ticket Categories</h2>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Category Name</span><input id="tkCatNameInput" class="input" type="text" placeholder="Billing Support" /></label>
+                    <label class="field"><span>Emoji</span><input id="tkCatEmojiInput" class="input" type="text" value="🎫" /></label>
+                  </div>
+                  <div class="row-actions">
+                    <input id="tkCatDescInput" class="input" type="text" placeholder="Short description for users..." style="flex:1" />
+                    <button class="btn btn-secondary btn-sm" id="addTicketCatBtn">Add Category</button>
+                  </div>
+                  <div id="ticketCategoriesList" class="stack-10"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: WELCOME, AUDIT LOGS, WARNS & LEVELS -->
+            <div class="mod-tab-pane" id="modpane-extras">
+              <div class="two-col-equal">
+                <div class="card stack-16">
+                  <div class="card-head">
+                    <h2>Welcome Messages</h2>
+                    <label class="toggle-chip"><input type="checkbox" id="wlEnabledChk" /> <span>Enabled</span></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Welcome Channel</span><select id="wlChannelSelect" class="input"></select></label>
+                    <label class="field"><span>Style</span><select id="wlTypeSelect" class="input"><option value="embed">Embed</option><option value="text">Plain Text</option></select></label>
+                  </div>
+                  <label class="field"><span>Embed Title</span><input id="wlTitleInput" class="input" type="text" placeholder="Welcome to the Server!" /></label>
+                  <label class="field"><span>Message Template</span><textarea id="wlTemplateInput" class="input textarea" rows="3" placeholder="Welcome {user} to {guild}!"></textarea></label>
+                </div>
+
+                <div class="card stack-16">
+                  <div class="card-head">
+                    <h2>Audit Logs, Warns &amp; Levels</h2>
+                    <label class="toggle-chip"><input type="checkbox" id="alEnabledChk" /> <span>Audit Logs Enabled</span></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Audit Log Channel</span><select id="alChannelSelect" class="input"></select></label>
+                    <label class="field"><span>Level-Up Channel</span><select id="lvlChannelSelect" class="input"></select></label>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Warn System</span><select id="wnEnabledSelect" class="input"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                    <label class="field"><span>Warn Log Channel</span><select id="wnChannelSelect" class="input"></select></label>
+                  </div>
+                  <div>
+                    <span class="muted-label" style="display:block;margin-bottom:8px">Audit Events Tracked</span>
+                    <div id="auditEventsGrid" class="toggle-grid"></div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="btn btn-primary" id="saveExtrasBtn">Save Welcome &amp; Log Configs</button>
+                    <span id="extrasFeedback" class="feedback-text"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: LEADERBOARD & WORLD BOSS -->
+          <section class="view" id="view-leaderboard">
+            <div class="page-head">
+              <div><h1>All Leaderboards &amp; World Boss</h1><p>Track Coins, XP &amp; Tiers, Messages, Voice Minutes, GTN wins, Invites, and active World Boss raids.</p></div>
+              <button class="btn btn-secondary" id="refreshLeaderboardBtn">Refresh All</button>
+            </div>
+            <div class="subtab-bar" id="lbCategoryTabs">
+              <button class="subtab-btn active" data-lbtab="overview">Overview</button>
+              <button class="subtab-btn" data-lbtab="coins">Coins</button>
+              <button class="subtab-btn" data-lbtab="xp">XP &amp; Tiers</button>
+              <button class="subtab-btn" data-lbtab="messages">Messages</button>
+              <button class="subtab-btn" data-lbtab="voice">Voice</button>
+              <button class="subtab-btn" data-lbtab="gtn">GTN</button>
+              <button class="subtab-btn" data-lbtab="invites">Invites</button>
+            </div>
+            <div class="two-col-equal" style="grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);">
+              <div class="card stack-16">
+                <h2 id="lbSectionTitle">Community Leaderboards Overview</h2>
+                <div id="leaderboardList" class="stack-10"><p class="muted-label">Connect to load leaderboards.</p></div>
+              </div>
+              <div class="lavender-card stack-16" id="worldBossCard">
+                <h2>Active World Boss</h2>
+                <div id="worldBossDetails"><p class="muted-label">Connect to check World Boss state.</p></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ECONOMY & COMMANDS -->
+          <section class="view" id="view-economy">
+            <div class="page-head">
+              <div><h1>Economy &amp; Slash Commands</h1><p>Inspect active XP/reward settings and browse every loaded bot command.</p></div>
+              <button class="btn btn-primary" id="econSyncBtn">Sync Slash Commands</button>
+            </div>
+            <div class="lavender-band">
+              <div class="stat-card"><span class="stat-label">XP / Message</span><strong class="stat-value" id="econXpMsg">—</strong><span class="stat-note">Guild chat</span></div>
+              <div class="stat-card"><span class="stat-label">XP / Voice Min</span><strong class="stat-value" id="econXpVoice">—</strong><span class="stat-note">Voice activity</span></div>
+              <div class="stat-card"><span class="stat-label">Coins / Level</span><strong class="stat-value" id="econCoinsLvl">—</strong><span class="stat-note">Level reward</span></div>
+              <div class="stat-card"><span class="stat-label">Reputation</span><strong class="stat-value" id="econRep">—</strong><span class="stat-note">Auto-rep system</span></div>
+            </div>
+            <div class="card stack-16">
+              <div class="card-head"><h2>Loaded Slash Commands</h2><input id="cmdFilterInput" class="input input-sm" type="text" placeholder="Filter commands..." /></div>
+              <div class="command-chips" id="commandChips">Connect to load commands...</div>
+            </div>
+          </section>
+
+          <!-- VIEW: SUPPORT & AI -->
+          <section class="view" id="view-ai">
+            <div class="page-head"><div><h1>Support &amp; Victus AI</h1><p>Test the bot's AI knowledge and support pipeline directly from the app.</p></div></div>
+            <div class="card stack-16">
+              <div class="ai-meta-line" id="aiMetaLine">Model: — · Provider: —</div>
+              <label class="field"><span>Ask Victus AI</span><textarea id="aiPromptInput" class="input textarea" rows="3" placeholder="How do I link my Victus Cloud account to Discord?"></textarea></label>
+              <div class="row-actions"><button class="btn btn-primary" id="aiSendBtn">Run AI Query</button><span id="aiFeedback" class="feedback-text"></span></div>
+              <div class="log-box ai-output" id="aiOutputBox">AI response will appear here...</div>
+            </div>
+          </section>
+
+          <!-- VIEW: LIVE LOGS -->
+          <section class="view" id="view-console">
+            <div class="page-head">
+              <div><h1>Live Gateway Logs</h1><p>Real-time Winston log stream over WebSocket.</p></div>
+              <div class="row-actions"><button class="btn btn-secondary" id="clearLogsBtn">Clear View</button><button class="btn btn-primary" id="consoleSyncBtn">Sync Commands</button></div>
+            </div>
+            <div class="card full-log-card"><div class="log-box full-log-box" id="fullTerminal"></div></div>
+          </section>
+
+          <!-- VIEW: CONNECTION -->
+          <section class="view" id="view-connection">
+            <div class="settings-split">
+              <div class="categories-rail">
+                <div class="nav-heading">Categories</div>
+                <button class="cat-item active" data-jump="connection">Bridge Connection</button>
+                <button class="cat-item" data-jump="moderation">Guild Configuration</button>
+                <button class="cat-item" data-jump="servers">Pterodactyl Panel</button>
+                <button class="cat-item" data-jump="music">Music Studio</button>
+                <button class="cat-item" data-jump="economy">Discord Commands</button>
+              </div>
+              <div class="stack-16 flex-1">
+                <div class="card stack-16">
+                  <div class="card-head">
+                    <div class="identity-row">
+                      <img src="../assets/victus-logo.png" width="44" height="44" alt="Victus" class="brand-img" />
+                      <div><h2>Bridge Connection</h2><p class="muted-label">Connect this desktop dashboard to your local or VPS Discord bot.</p></div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" id="disconnectBtn">Disconnect</button>
+                  </div>
+                  <div class="two-col-fields">
+                    <label class="field"><span>Bridge Endpoint URL</span><input id="connUrlInput" class="input mono" type="text" value="http://127.0.0.1:3847" /></label>
+                    <label class="field"><span>Dashboard Bearer Token</span><input id="connTokenInput" class="input mono" type="password" placeholder="vct_dash_..." /></label>
+                  </div>
+                  <div class="row-actions">
+                    <button class="btn btn-secondary" id="autoDetectBtn">Auto-Detect Local Bot</button>
+                    <button class="btn btn-primary" id="connectBtn">Connect &amp; Verify</button>
+                    <button class="btn btn-secondary btn-sm" id="toggleTokenVisBtn">Show Token</button>
+                    <span id="connFeedback" class="feedback-text"></span>
+                  </div>
+                </div>
+                <div class="lavender-card stack-10">
+                  <h3>How to pair your bot</h3>
+                  <p class="muted-label">Start the bot to launch the Dashboard Bridge on port <code>3847</code> and generate <code>data/dashboard-token.json</code>.</p>
+                  <p class="muted-label">For a local bot on this PC, click <strong>Auto-Detect Local Bot</strong>. For remote VPS hosting, set <code>DASHBOARD_HOST=0.0.0.0</code> and enter your server URL and <code>DASHBOARD_API_TOKEN</code>.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Persistent Bottom Music Player Bar -->
+    <footer class="bottom-player-bar" id="bottomPlayerBar">
+      <div class="bp-left">
+        <div class="bp-art" id="bpArtWrap">♪</div>
+        <div class="bp-meta">
+          <strong id="bpTitle">Nothing playing</strong>
+          <span id="bpArtist">Open Music Studio to play a track</span>
+        </div>
+        <button class="bp-icon-btn" id="bpLikeBtn" title="Like song">♡</button>
+      </div>
+      <div class="bp-center">
+        <div class="bp-transport">
+          <button class="bp-icon-btn" id="bpShuffleBtn" title="Shuffle">⇄</button>
+          <button class="bp-icon-btn" id="bpPrevBtn" title="Previous">◀◀</button>
+          <button class="bp-play-btn" id="bpPlayBtn" title="Play / Pause">▶</button>
+          <button class="bp-icon-btn" id="bpNextBtn" title="Skip">▶▶</button>
+          <button class="bp-icon-btn" id="bpLoopBtn" title="Repeat mode">↻</button>
+        </div>
+        <div class="bp-progress-row">
+          <span class="mono-xs" id="bpElapsed">0:00</span>
+          <div class="bp-progress-track" id="bpProgTrack" title="Click to seek"><div class="bp-progress-fill" id="bpProgFill" style="width:0%"></div></div>
+          <span class="mono-xs" id="bpDuration">0:00</span>
+        </div>
+      </div>
+      <div class="bp-right">
+        <button class="bp-icon-btn" data-jump="music" title="Queue & Music Studio">☰</button>
+        <span class="muted-label">Vol</span>
+        <input id="bpVolumeSlider" type="range" min="0" max="100" value="80" class="volume-slider" style="max-width:110px" />
+        <button class="bp-icon-btn" id="bpFullscreenBtn" title="Full-Screen Music Player">⤢</button>
+      </div>
+    </footer>
+
+    <!-- Immersive Full-Screen Music Mode (Centered Album Art / Split Synced Lyrics / Queue) -->
+    <div class="fs-music-overlay" id="fsMusicOverlay" aria-hidden="true">
+      <div class="fs-topbar pywebview-drag-region">
+        <span class="fs-voice-tag" id="fsVoiceTag">Victus Music · Not Connected</span>
+        <div class="win-controls">
+          <button class="fs-win-btn" id="fsCloseBtn" title="Exit Full-Screen Music">⤡ Exit</button>
+        </div>
+      </div>
+
+      <div class="fs-body mode-album" id="fsBody">
+        <!-- Left / Center Player Column -->
+        <div class="fs-player-col">
+          <div class="fs-cover-box" id="fsCoverBox">♪</div>
+          <div class="fs-track-head">
+            <div>
+              <h2 id="fsTitle">Nothing playing</h2>
+              <p id="fsArtist">Pick a track in Music Studio</p>
+            </div>
+            <button class="fs-like-btn" id="fsLikeBtn" title="Like song">♡</button>
+          </div>
+
+          <div class="fs-mode-pill" id="fsModePill">
+            <button class="fs-mode-btn active" data-fsmode="album" title="Album View">◉ Album</button>
+            <button class="fs-mode-btn" data-fsmode="lyrics" title="Synced Lyrics">✎ Lyrics</button>
+            <button class="fs-mode-btn" data-fsmode="queue" title="Up Next Queue">☰ Queue</button>
+          </div>
+
+          <div class="fs-progress-row">
+            <span class="mono-xs" id="fsElapsed">0:00</span>
+            <div class="fs-progress-track" id="fsProgTrack" title="Click to seek"><div class="fs-progress-fill" id="fsProgFill" style="width:0%"></div></div>
+            <span class="mono-xs" id="fsDuration">0:00</span>
+          </div>
+
+          <div class="fs-transport-row">
+            <button class="fs-ctrl-btn" id="fsShuffleBtn" title="Shuffle">⇄</button>
+            <button class="fs-ctrl-btn" id="fsPrevBtn" title="Previous">◀◀</button>
+            <button class="fs-play-btn" id="fsPlayBtn" title="Play / Pause">▶</button>
+            <button class="fs-ctrl-btn" id="fsNextBtn" title="Skip">▶▶</button>
+            <button class="fs-ctrl-btn" id="fsLoopBtn" title="Repeat">↻</button>
+            <div class="fs-vol-wrap">
+              <button class="fs-ctrl-btn" id="fsVolumeBtn" title="Volume">🔊</button>
+              <div class="fs-vol-popover" id="fsVolumePopover">
+                <input id="fsVolumeSlider" type="range" min="0" max="100" value="80" class="volume-slider" />
+                <span class="mono-xs" id="fsVolumePct">80%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel (Lyrics or Queue when active) -->
+        <div class="fs-side-panel" id="fsSidePanel">
+          <div class="fs-lyrics-toolbar" id="fsLyricsToolbar">
+            <span class="fs-lyrics-badge" id="fsLyricsSourceBadge">Synced Lyrics</span>
+            <div class="fs-offset-pill" title="Adjust lyrics timing offset">
+              <button class="fs-offset-btn" id="lyricsOffsetMinusBtn" aria-label="Earlier by 0.5s">−0.5s</button>
+              <span class="mono-xs fs-offset-val" id="lyricsOffsetVal">0.0s</span>
+              <button class="fs-offset-btn" id="lyricsOffsetPlusBtn" aria-label="Later by 0.5s">+0.5s</button>
+              <button class="fs-offset-btn" id="lyricsOffsetResetBtn" title="Reset offset">Reset</button>
+            </div>
+          </div>
+          <div class="fs-lyrics-scroll" id="fsLyricsBox">
+            <p class="fs-lyric-line active">Lyrics will appear here when a song is playing.</p>
+          </div>
+          <div class="fs-queue-scroll" id="fsQueueBox" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Volume-Reactive Ambient Waves along bottom -->
+      <canvas id="fsWaveCanvas" class="fs-ambient-wave" aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

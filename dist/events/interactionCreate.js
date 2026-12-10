@@ -9,7 +9,8 @@ export const interactionCreateEvent = {
     async execute(interaction) {
         if (!checkBurstLimit(interaction.user.id)) {
             if (interaction.isRepliable()) {
-                await interaction.reply({ content: 'Please slow down and try again in a few seconds.', flags: MessageFlags.Ephemeral }).catch(() => { });
+                await interaction.deferReply({ flags: MessageFlags.Ephemeral | ComponentsV2.IS_COMPONENTS_V2 }).catch(() => { });
+                await interaction.editReply({ content: 'Please slow down and try again in a few seconds.' }).catch(() => { });
             }
             return;
         }

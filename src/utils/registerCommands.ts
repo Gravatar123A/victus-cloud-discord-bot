@@ -1,6 +1,11 @@
 import { REST, Routes } from 'discord.js';
 import { config } from '../config.js';
-import { getGlobalCommandData, getGuildCommandData, getCommandData } from '../commands/index.js';
+import {
+    getGlobalCommandData,
+    getGuildCommandData,
+    getCommandData,
+    makeSubcommandPayload,
+} from '../commands/index.js';
 import { logger } from './logger.js';
 
 /**
@@ -8,7 +13,7 @@ import { logger } from './logger.js';
  *
  * We register commands meant to work in DMs globally (with dm_permission: true),
  * and register server-only commands as guild-specific commands (with dm_permission: false).
- * This completely prevents duplicate autocomplete registrations in Discord.
+ * This helps keep the installed command count per app and per guild lower.
  */
 export async function registerApplicationCommands(source = 'startup'): Promise<void> {
     const rest = new REST({ version: '10' }).setToken(config.discord.token);
@@ -39,16 +44,19 @@ export async function registerApplicationCommands(source = 'startup'): Promise<v
     }
 
     // 2) Guild registration — only for server-only commands
+    // If a server-only command is getting too popular, it can be collapsed into
+    // a sub-command parent later so it stops occupying one top-level guild slot.
     const instantGuilds = [config.discord.guildId, config.bot.supportGuildId].filter(
         (g, i, arr): g is string => !!g && arr.indexOf(g) === i,
     );
 
     if (instantGuilds.length > 0) {
         for (const guildId of instantGuilds) {
-            if (guildCommands.length > 0) {
+            const guildPayload = guildCommands.filter(cmd => cmd.name !== 'craft');
+            if (guildPayload.length > 0) {
                 try {
-                    await rest.put(Routes.applicationGuildCommands(config.discord.clientId, guildId), { body: guildCommands });
-                    logger.info(`✅ Synced ${guildCommands.length} guild commands instantly to guild ${guildId}.`);
+                    await rest.put(Routes.applicationGuildCommands(config.discord.clientId, guildId), { body: guildPayload });
+                    logger.info(`✅ Synced ${guildPayload.length} guild commands instantly to guild ${guildId}.`);
                 } catch (error) {
                     logger.error(`❌ Guild command sync failed for ${guildId}:`, error);
                 }
