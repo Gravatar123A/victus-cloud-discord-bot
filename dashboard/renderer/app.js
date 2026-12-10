@@ -1159,11 +1159,12 @@ function renderCommandChips(filterText = '') {
     : '<span class="muted-label">No matching commands.</span>';
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
-  const isNativeDesktop = Boolean(window.pywebview?.api);
-  if (!isNativeDesktop) {
-    document.body.classList.add('is-web');
-  }
+async function initDashboardApp() {
+  try {
+    const isNativeDesktop = Boolean(window.pywebview?.api);
+    if (!isNativeDesktop) {
+      document.body.classList.add('is-web');
+    }
 
   $('winMinBtn').addEventListener('click', () => window.victusDesktop.minimize());
   $('winMaxBtn').addEventListener('click', () => window.victusDesktop.maximize());
@@ -1640,10 +1641,19 @@ window.addEventListener('DOMContentLoaded', async () => {
       $('connTokenInput').value = detected.token;
     }
   }
-  if ($('connTokenInput').value.trim()) {
-    connectToBot().catch(() => {});
+    if ($('connTokenInput').value.trim()) {
+      connectToBot().catch(() => {});
+    }
+  } catch (initErr) {
+    setFeedback('connFeedback', `Init error: ${initErr?.message || initErr}`, true);
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initDashboardApp, { once: true });
+} else {
+  initDashboardApp();
+}
 
 async function waitForDesktopBridge() {
   if (window.victusDesktop) return window.victusDesktop;

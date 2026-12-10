@@ -1945,7 +1945,8 @@ textarea:focus-visible {
 }
 
 /* ── Mobile & Web PWA Responsive Support ─────────────────────────────────── */
-body.is-web .win-controls {
+body.is-web .win-controls,
+body.is-web #autoDetectBtn {
   display: none;
 }
 
