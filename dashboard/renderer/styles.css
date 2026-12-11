@@ -2402,3 +2402,125 @@ body.theme-kyotrix select option {
   background: #141319;
   color: #efeaf8;
 }
+
+/* Kyotrix Bento Sparklines & Telemetry Strip */
+.kyo-spark,
+.kyo-bento-row {
+  display: none;
+}
+
+body.theme-kyotrix .stat-card {
+  background: linear-gradient(175deg, #110f17 0%, #0b0a0f 100%);
+  border: 1px solid rgba(168, 143, 232, 0.14);
+  border-top: 2px solid #7c5cba;
+  padding-bottom: 10px;
+}
+
+body.theme-kyotrix .kyo-spark {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 8px;
+}
+
+body.theme-kyotrix .kyo-bento-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.kyo-bento-chart,
+.kyo-bento-health {
+  padding: 18px 20px;
+}
+
+.kyo-pill-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbb8f2;
+  background: rgba(124, 92, 186, 0.18);
+  border: 1px solid rgba(155, 128, 207, 0.28);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.kyo-area-svg {
+  width: 100%;
+  height: 112px;
+  margin-top: 10px;
+  display: block;
+}
+
+.kyo-health-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.kyo-donut-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+}
+
+.kyo-donut {
+  width: 100%;
+  height: 100%;
+}
+
+.kyo-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.kyo-donut-center strong {
+  font-size: 18px;
+  color: #efeaf8;
+}
+
+.kyo-donut-center span {
+  font-size: 10.5px;
+  color: #9890aa;
+}
+
+.kyo-seg-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kyo-seg-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #c9c1dc;
+  margin-bottom: 4px;
+}
+
+.kyo-seg-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #1b1726;
+  overflow: hidden;
+}
+
+.kyo-seg-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #63459d 0%, #9b80cf 100%);
+}
+
+@media (max-width: 900px) {
+  body.theme-kyotrix .kyo-bento-row {
+    grid-template-columns: 1fr;
+  }
+}

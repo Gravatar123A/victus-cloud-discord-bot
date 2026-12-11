@@ -190,21 +190,103 @@
                 <span class="stat-label">Connected Guilds</span>
                 <strong class="stat-value" id="kpiGuilds">—</strong>
                 <span class="stat-note" id="kpiCommandsSub">Waiting for handshake</span>
+                <svg class="kyo-spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="kyoG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9678dc" stop-opacity="0.34"/><stop offset="100%" stop-color="#9678dc" stop-opacity="0"/></linearGradient></defs>
+                  <path d="M0,26 C20,24 35,14 55,17 C75,20 92,8 120,10 L120,34 L0,34 Z" fill="url(#kyoG1)"/>
+                  <path d="M0,26 C20,24 35,14 55,17 C75,20 92,8 120,10" fill="none" stroke="#9678dc" stroke-width="2" stroke-linecap="round"/>
+                </svg>
               </div>
               <div class="stat-card">
                 <span class="stat-label">Total Members</span>
                 <strong class="stat-value" id="kpiMembers">—</strong>
                 <span class="stat-note" id="kpiUptimeSub">Uptime: —</span>
+                <svg class="kyo-spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="kyoG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b49be8" stop-opacity="0.32"/><stop offset="100%" stop-color="#b49be8" stop-opacity="0"/></linearGradient></defs>
+                  <path d="M0,28 C25,22 45,26 65,15 C85,5 102,14 120,7 L120,34 L0,34 Z" fill="url(#kyoG2)"/>
+                  <path d="M0,28 C25,22 45,26 65,15 C85,5 102,14 120,7" fill="none" stroke="#b49be8" stroke-width="2" stroke-linecap="round"/>
+                </svg>
               </div>
               <div class="stat-card">
                 <span class="stat-label">Lavalink Audio</span>
                 <strong class="stat-value" id="kpiNodes">—</strong>
                 <span class="stat-note" id="kpiPlayersSub">0 active players</span>
+                <svg class="kyo-spark kyo-bars" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="6" y="18" width="10" height="14" rx="3" fill="#2c243d"/>
+                  <rect x="24" y="12" width="10" height="20" rx="3" fill="#3a2f52"/>
+                  <rect x="42" y="16" width="10" height="16" rx="3" fill="#2c243d"/>
+                  <rect x="60" y="6" width="10" height="26" rx="3" fill="#8b6fd1"/>
+                  <rect x="78" y="13" width="10" height="19" rx="3" fill="#524075"/>
+                  <rect x="96" y="9" width="10" height="23" rx="3" fill="#6f56a8"/>
+                </svg>
               </div>
               <div class="stat-card">
                 <span class="stat-label">Gateway Latency</span>
                 <strong class="stat-value" id="kpiPing">— ms</strong>
                 <span class="stat-note" id="kpiBotSub">Local bridge</span>
+                <svg class="kyo-spark" id="kyoPingSpark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="kyoG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c5cba" stop-opacity="0.34"/><stop offset="100%" stop-color="#7c5cba" stop-opacity="0"/></linearGradient></defs>
+                  <path id="kyoPingArea" d="M0,22 L24,18 L48,20 L72,14 L96,17 L120,12 L120,34 L0,34 Z" fill="url(#kyoG3)"/>
+                  <path id="kyoPingLine" d="M0,22 L24,18 L48,20 L72,14 L96,17 L120,12" fill="none" stroke="#8f72cf" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Kyotrix Bento Telemetry Row (Auto-shown only in Kyotrix mode) -->
+            <div class="kyo-bento-row" id="kyoBentoRow">
+              <div class="card kyo-bento-chart">
+                <div class="card-head">
+                  <div>
+                    <h2>Gateway &amp; Audio Pulse</h2>
+                    <span class="muted-label">Live bridge latency &amp; shard stability</span>
+                  </div>
+                  <span class="kyo-pill-tag" id="kyoPulseBadge">Live · WS</span>
+                </div>
+                <svg class="kyo-area-svg" viewBox="0 0 420 112" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="kyoBentoGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8b6fd1" stop-opacity="0.38" />
+                      <stop offset="100%" stop-color="#8b6fd1" stop-opacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="28" x2="420" y2="28" stroke="rgba(168,143,232,0.08)" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="56" x2="420" y2="56" stroke="rgba(168,143,232,0.08)" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="84" x2="420" y2="84" stroke="rgba(168,143,232,0.08)" stroke-dasharray="4 4"/>
+                  <path id="kyoPulseArea" d="M0,78 C70,70 140,42 210,54 C280,66 350,30 420,38 L420,112 L0,112 Z" fill="url(#kyoBentoGrad)" />
+                  <path id="kyoPulseLine" d="M0,78 C70,70 140,42 210,54 C280,66 350,30 420,38" fill="none" stroke="#a68ce3" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <div class="card kyo-bento-health">
+                <div class="card-head">
+                  <h2>System Readiness</h2>
+                  <span class="muted-label" id="kyoCmdRatio">154 cmds</span>
+                </div>
+                <div class="kyo-health-body">
+                  <div class="kyo-donut-wrap">
+                    <svg class="kyo-donut" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r="38" fill="none" stroke="#1e192b" stroke-width="10" />
+                      <circle id="kyoDonutArc" cx="50" cy="50" r="38" fill="none" stroke="#8b6fd1" stroke-width="10" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="24" transform="rotate(-90 50 50)" />
+                    </svg>
+                    <div class="kyo-donut-center">
+                      <strong id="kyoScoreVal">96%</strong>
+                      <span>Ready</span>
+                    </div>
+                  </div>
+                  <div class="kyo-seg-list">
+                    <div class="kyo-seg-item">
+                      <div class="kyo-seg-top"><span>Lavalink v4</span><span id="kyoSegNode">Online</span></div>
+                      <div class="kyo-seg-track"><div class="kyo-seg-fill" id="kyoSegNodeBar" style="width:94%"></div></div>
+                    </div>
+                    <div class="kyo-seg-item">
+                      <div class="kyo-seg-top"><span>MongoDB Store</span><span>Synced</span></div>
+                      <div class="kyo-seg-track"><div class="kyo-seg-fill" style="width:88%"></div></div>
+                    </div>
+                    <div class="kyo-seg-item">
+                      <div class="kyo-seg-top"><span>Active Players</span><span id="kyoSegPlayers">0</span></div>
+                      <div class="kyo-seg-track"><div class="kyo-seg-fill" id="kyoSegPlayerBar" style="width:24%"></div></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 

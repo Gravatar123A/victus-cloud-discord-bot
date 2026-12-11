@@ -513,10 +513,46 @@ function renderOverview(ov) {
   $('econCoinsLvl').textContent = String(ov.economy?.coinsPerLevel ?? 100);
   $('econRep').textContent = ov.economy?.reputationEnabled ? 'Enabled' : 'Disabled';
 
+  updateKyotrixBento(ov, upNodes);
+
   syncPlayerWidgets();
   if ($('view-music').classList.contains('active')) {
     renderQueueList();
   }
+}
+
+function updateKyotrixBento(ov, upNodes) {
+  if (!document.body.classList.contains('theme-kyotrix')) return;
+  if (!Array.isArray(state.pingHistory)) state.pingHistory = [];
+  const ping = Math.max(10, Number(ov.gateway?.pingMs || 0));
+  state.pingHistory.push(ping);
+  if (state.pingHistory.length > 10) state.pingHistory.shift();
+
+  const pts = state.pingHistory.length >= 2 ? state.pingHistory : [ping, ping + 12, Math.max(10, ping - 8), ping];
+  const maxP = Math.max(...pts, 120);
+  const stepX = 420 / Math.max(1, pts.length - 1);
+  const coords = pts.map((v, i) => [Math.round(i * stepX), Math.round(92 - (v / maxP) * 62)]);
+  const lineD = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
+  const pulseLine = $('kyoPulseLine');
+  const pulseArea = $('kyoPulseArea');
+  if (pulseLine) pulseLine.setAttribute('d', lineD);
+  if (pulseArea) pulseArea.setAttribute('d', `${lineD} L420,112 L0,112 Z`);
+
+  const kpiStep = 120 / Math.max(1, pts.length - 1);
+  const kpiCoords = pts.map((v, i) => [Math.round(i * kpiStep), Math.round(28 - (v / maxP) * 20)]);
+  const kpiD = kpiCoords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
+  if ($('kyoPingLine')) $('kyoPingLine').setAttribute('d', kpiD);
+  if ($('kyoPingArea')) $('kyoPingArea').setAttribute('d', `${kpiD} L120,34 L0,34 Z`);
+
+  const score = upNodes > 0 ? 96 : 74;
+  const arc = $('kyoDonutArc');
+  if (arc) arc.setAttribute('stroke-dashoffset', String((238.76 * (1 - score / 100)).toFixed(1)));
+  if ($('kyoScoreVal')) $('kyoScoreVal').textContent = `${score}%`;
+  if ($('kyoCmdRatio')) $('kyoCmdRatio').textContent = `${ov.gateway?.commandsCount || 0} cmds`;
+  if ($('kyoSegNode')) $('kyoSegNode').textContent = upNodes > 0 ? 'Online' : 'Offline';
+  if ($('kyoSegNodeBar')) $('kyoSegNodeBar').style.width = upNodes > 0 ? '94%' : '22%';
+  if ($('kyoSegPlayers')) $('kyoSegPlayers').textContent = String(state.players.length);
+  if ($('kyoSegPlayerBar')) $('kyoSegPlayerBar').style.width = `${Math.min(100, Math.max(18, state.players.length * 35))}%`;
 }
 
 function renderLogs() {
