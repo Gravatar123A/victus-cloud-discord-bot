@@ -2161,14 +2161,14 @@ body.is-web #autoDetectBtn {
   }
 }
 
-/* ── Kyotrix Matte Black & Dark Purple Theme (No Neon, Auto-applied for Kyotrix) ─── */
+/* ── Kyotrix Matte Black & Dark Velvet Purple Silk Theme (No Neon) ──────────── */
 .brand-kyotrix-badge {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #231c30;
-  border: 1px solid #3d3154;
-  color: #d6cbed;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #2d2246, #1b1529);
+  border: 1px solid #48376b;
+  color: #e4dbf7;
   font-weight: 700;
   font-size: 14px;
   display: inline-flex;
@@ -2178,30 +2178,35 @@ body.is-web #autoDetectBtn {
 }
 
 body.theme-kyotrix {
-  --vc-paper: #0e0e11;
-  --vc-lavender: #141319;
-  --vc-ink: #eae6f2;
-  --vc-purple: #6d4c9e;
-  --vc-purple-hover: #5b3e87;
-  --vc-yellow: #8a6fb8;
-  --vc-yellow-hover: #785da6;
-  --vc-line: #23202b;
-  --vc-muted: #8e879c;
-  --vc-healthy: #5e9e7a;
-  --vc-healthy-bg: rgba(94, 158, 122, 0.12);
-  --vc-danger: #b86b77;
-  --vc-danger-line: rgba(184, 107, 119, 0.32);
-  --vc-danger-bg: rgba(184, 107, 119, 0.1);
+  --vc-paper: #0b0a0f;
+  --vc-lavender: #13111a;
+  --vc-ink: #efeaf8;
+  --vc-purple: #7c5cba;
+  --vc-purple-hover: #6748a3;
+  --vc-yellow: #9b80cf;
+  --vc-yellow-hover: #8668bd;
+  --vc-line: rgba(155, 128, 207, 0.16);
+  --vc-muted: #9890aa;
+  --vc-healthy: #63a882;
+  --vc-healthy-bg: rgba(99, 168, 130, 0.12);
+  --vc-danger: #c47482;
+  --vc-danger-line: rgba(196, 116, 130, 0.32);
+  --vc-danger-bg: rgba(196, 116, 130, 0.1);
 }
 
 body.theme-kyotrix .app-shell {
-  border-color: #23202b;
-  background: #0e0e11;
+  border-color: rgba(155, 128, 207, 0.18);
+  background:
+    radial-gradient(110% 85% at 12% 8%, rgba(88, 58, 145, 0.24) 0%, rgba(36, 26, 58, 0.08) 44%, transparent 72%),
+    radial-gradient(95% 80% at 88% 18%, rgba(69, 45, 118, 0.22) 0%, rgba(28, 20, 44, 0.06) 46%, transparent 74%),
+    radial-gradient(120% 90% at 52% 96%, rgba(56, 36, 94, 0.22) 0%, transparent 64%),
+    linear-gradient(135deg, #09080d 0%, #120f1c 48%, #0b0a10 100%);
 }
 
 body.theme-kyotrix .sidebar {
-  background: #141319;
-  border-right-color: #23202b;
+  background: linear-gradient(180deg, rgba(18, 15, 26, 0.88) 0%, rgba(12, 10, 17, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  border-right-color: rgba(155, 128, 207, 0.15);
 }
 
 body.theme-kyotrix .quick-search-wrap,
@@ -2209,31 +2214,32 @@ body.theme-kyotrix .sidebar-status,
 body.theme-kyotrix .guild-pill,
 body.theme-kyotrix .health-pill,
 body.theme-kyotrix .mobile-menu-btn {
-  background: #191720;
-  border-color: #272332;
-  color: #eae6f2;
+  background: rgba(24, 20, 34, 0.82);
+  border-color: rgba(155, 128, 207, 0.2);
+  color: #efeaf8;
 }
 
 body.theme-kyotrix .nav-item {
   border-radius: 10px;
-  color: #a9a1b8;
+  color: #a9a0be;
 }
 
 body.theme-kyotrix .nav-item:hover {
-  background: #1c1924;
-  color: #eae6f2;
+  background: rgba(124, 92, 186, 0.12);
+  color: #efeaf8;
 }
 
 body.theme-kyotrix .nav-item.active {
-  background: #211b2d;
-  color: #dcd2ef;
-  border-left: 3px solid #6d4c9e;
-  box-shadow: inset 0 0 0 1px #322944;
+  background: linear-gradient(90deg, rgba(124, 92, 186, 0.24) 0%, rgba(124, 92, 186, 0.08) 100%);
+  color: #e6dcf8;
+  border-left: 3px solid #8c6dca;
+  box-shadow: inset 0 0 0 1px rgba(140, 109, 202, 0.26);
 }
 
 body.theme-kyotrix .topbar {
-  background: #111015;
-  border-bottom-color: #23202b;
+  background: rgba(14, 12, 20, 0.72);
+  backdrop-filter: blur(14px);
+  border-bottom-color: rgba(155, 128, 207, 0.14);
 }
 
 body.theme-kyotrix .card,
@@ -2243,18 +2249,19 @@ body.theme-kyotrix .toggle-card,
 body.theme-kyotrix .modal-card,
 body.theme-kyotrix .quick-pick-card,
 body.theme-kyotrix .queue-item {
-  background: #141319;
-  border-color: #23202b;
+  background: linear-gradient(160deg, rgba(24, 21, 34, 0.84) 0%, rgba(16, 14, 23, 0.88) 100%);
+  backdrop-filter: blur(10px);
+  border-color: rgba(155, 128, 207, 0.16);
   border-radius: 12px;
 }
 
 body.theme-kyotrix .stat-card {
-  border-top: 2px solid #593e82;
+  border-top: 2px solid #7c5cba;
 }
 
 body.theme-kyotrix .lavender-band {
-  background: #141319;
-  border-color: #23202b;
+  background: linear-gradient(145deg, rgba(31, 25, 46, 0.65) 0%, rgba(18, 15, 27, 0.78) 100%);
+  border-color: rgba(155, 128, 207, 0.18);
   border-radius: 14px;
 }
 
@@ -2263,50 +2270,51 @@ body.theme-kyotrix .btn {
 }
 
 body.theme-kyotrix .btn-primary {
-  background: #6d4c9e;
-  color: #f6f3fb;
+  background: linear-gradient(135deg, #7c5cba 0%, #63459d 100%);
+  color: #f8f5fd;
   font-weight: 600;
 }
 
 body.theme-kyotrix .btn-primary:hover {
-  background: #5b3e87;
+  background: linear-gradient(135deg, #8869c4 0%, #6d4ead 100%);
 }
 
 body.theme-kyotrix .btn-yellow {
-  background: #282136;
-  border: 1px solid #3c3152;
-  color: #ddd3ef;
+  background: linear-gradient(135deg, #2d2442 0%, #221b33 100%);
+  border: 1px solid rgba(155, 128, 207, 0.34);
+  color: #e6dcf8;
 }
 
 body.theme-kyotrix .btn-yellow:hover {
-  background: #312842;
+  background: linear-gradient(135deg, #372c50 0%, #2a213e 100%);
 }
 
 body.theme-kyotrix .btn-secondary {
-  background: #191720;
-  border-color: #2b2736;
-  color: #d7d1e3;
+  background: rgba(25, 22, 35, 0.85);
+  border-color: rgba(155, 128, 207, 0.22);
+  color: #dfd7ee;
 }
 
 body.theme-kyotrix .input,
 body.theme-kyotrix .guild-select {
-  background: #100f14;
-  border-color: #272332;
-  color: #eae6f2;
+  background: rgba(13, 11, 19, 0.88);
+  border-color: rgba(155, 128, 207, 0.22);
+  color: #efeaf8;
   border-radius: 10px;
 }
 
 body.theme-kyotrix .bottom-player-bar {
-  background: #121117;
-  border-top-color: #23202b;
+  background: rgba(15, 13, 22, 0.86);
+  backdrop-filter: blur(14px);
+  border-top-color: rgba(155, 128, 207, 0.16);
 }
 
 body.theme-kyotrix .bp-play-btn {
-  background: #6d4c9e;
-  color: #f6f3fb;
+  background: linear-gradient(135deg, #7c5cba 0%, #63459d 100%);
+  color: #f8f5fd;
 }
 
 body.theme-kyotrix .bp-range::-webkit-slider-thumb,
 body.theme-kyotrix .bp-vol::-webkit-slider-thumb {
-  background: #8a6fb8;
+  background: #9b80cf;
 }
