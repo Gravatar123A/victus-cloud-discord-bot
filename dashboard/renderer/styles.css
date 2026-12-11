@@ -2519,3 +2519,10 @@ body.theme-kyotrix .kyo-bento-row {
     grid-template-columns: 1fr;
   }
 }
+
+/* Hide Victus-only navigation & modules when connected to Kyotrix */
+body.theme-kyotrix .nav-item[data-view="servers"],
+body.theme-kyotrix .nav-item[data-view="ai"],
+body.theme-kyotrix .module-row[data-jump="servers"] {
+  display: none;
+}

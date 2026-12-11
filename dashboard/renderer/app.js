@@ -148,6 +148,12 @@ function applyBotTheme(serviceName = '', botTag = '', botId = '') {
   }
   if (metaTheme) metaTheme.setAttribute('content', isKyotrix ? '#0E0E11' : '#FFFFFF');
   document.title = isKyotrix ? 'Kyotrix Bot — Command Center' : 'Victus Cloud — Bot Command Center';
+
+  const navHeadingControls = $('navHeadingControls');
+  if (navHeadingControls) navHeadingControls.textContent = isKyotrix ? 'Kyotrix Modules' : 'Discord Controls';
+  document.querySelectorAll('[data-label-victus][data-label-kyotrix]').forEach((el) => {
+    el.textContent = isKyotrix ? el.dataset.labelKyotrix : el.dataset.labelVictus;
+  });
 }
 
 function setConnectionStatus(connected, pingMs = 0, botTag = 'Victus Bot') {
