@@ -2195,12 +2195,10 @@ body.theme-kyotrix {
 }
 
 body.theme-kyotrix .app-shell {
-  border-color: rgba(155, 128, 207, 0.18);
+  border-color: rgba(255, 255, 255, 0.08);
   background:
-    radial-gradient(125% 95% at 18% 10%, rgba(102, 68, 168, 0.34) 0%, rgba(44, 29, 76, 0.14) 42%, transparent 72%),
-    radial-gradient(100% 85% at 86% 24%, rgba(84, 52, 144, 0.30) 0%, rgba(36, 24, 62, 0.12) 45%, transparent 74%),
-    radial-gradient(115% 90% at 54% 92%, rgba(72, 44, 126, 0.28) 0%, rgba(28, 19, 46, 0.10) 48%, transparent 72%),
-    linear-gradient(135deg, #09080d 0%, #161124 44%, #0f0c18 76%, #08070c 100%);
+    radial-gradient(85% 55% at 80% 0%, rgba(124, 92, 186, 0.11) 0%, rgba(124, 92, 186, 0.02) 55%, transparent 100%),
+    linear-gradient(160deg, #0c0b10 0%, #08080b 52%, #0a090e 100%);
 }
 
 body.theme-kyotrix .main-col,
@@ -2210,9 +2208,8 @@ body.theme-kyotrix .content-area {
 }
 
 body.theme-kyotrix .sidebar {
-  background: linear-gradient(180deg, rgba(18, 15, 26, 0.88) 0%, rgba(12, 10, 17, 0.94) 100%);
-  backdrop-filter: blur(14px);
-  border-right-color: rgba(155, 128, 207, 0.15);
+  background: #0c0b10;
+  border-right-color: rgba(255, 255, 255, 0.07);
 }
 
 body.theme-kyotrix .quick-search-wrap,
@@ -2243,9 +2240,8 @@ body.theme-kyotrix .nav-item.active {
 }
 
 body.theme-kyotrix .topbar {
-  background: rgba(14, 12, 20, 0.72);
-  backdrop-filter: blur(14px);
-  border-bottom-color: rgba(155, 128, 207, 0.14);
+  background: rgba(10, 10, 14, 0.85);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
 body.theme-kyotrix .card,
@@ -2255,9 +2251,8 @@ body.theme-kyotrix .toggle-card,
 body.theme-kyotrix .modal-card,
 body.theme-kyotrix .quick-pick-card,
 body.theme-kyotrix .queue-item {
-  background: linear-gradient(160deg, rgba(24, 21, 34, 0.84) 0%, rgba(16, 14, 23, 0.88) 100%);
-  backdrop-filter: blur(10px);
-  border-color: rgba(155, 128, 207, 0.16);
+  background: #100f15;
+  border-color: rgba(255, 255, 255, 0.07);
   border-radius: 12px;
 }
 
@@ -2266,8 +2261,8 @@ body.theme-kyotrix .stat-card {
 }
 
 body.theme-kyotrix .lavender-band {
-  background: linear-gradient(145deg, rgba(31, 25, 46, 0.65) 0%, rgba(18, 15, 27, 0.78) 100%);
-  border-color: rgba(155, 128, 207, 0.18);
+  background: #0b0a0f;
+  border-color: rgba(255, 255, 255, 0.07);
   border-radius: 14px;
 }
 
