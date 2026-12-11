@@ -2197,10 +2197,16 @@ body.theme-kyotrix {
 body.theme-kyotrix .app-shell {
   border-color: rgba(155, 128, 207, 0.18);
   background:
-    radial-gradient(110% 85% at 12% 8%, rgba(88, 58, 145, 0.24) 0%, rgba(36, 26, 58, 0.08) 44%, transparent 72%),
-    radial-gradient(95% 80% at 88% 18%, rgba(69, 45, 118, 0.22) 0%, rgba(28, 20, 44, 0.06) 46%, transparent 74%),
-    radial-gradient(120% 90% at 52% 96%, rgba(56, 36, 94, 0.22) 0%, transparent 64%),
-    linear-gradient(135deg, #09080d 0%, #120f1c 48%, #0b0a10 100%);
+    radial-gradient(125% 95% at 18% 10%, rgba(102, 68, 168, 0.34) 0%, rgba(44, 29, 76, 0.14) 42%, transparent 72%),
+    radial-gradient(100% 85% at 86% 24%, rgba(84, 52, 144, 0.30) 0%, rgba(36, 24, 62, 0.12) 45%, transparent 74%),
+    radial-gradient(115% 90% at 54% 92%, rgba(72, 44, 126, 0.28) 0%, rgba(28, 19, 46, 0.10) 48%, transparent 72%),
+    linear-gradient(135deg, #09080d 0%, #161124 44%, #0f0c18 76%, #08070c 100%);
+}
+
+body.theme-kyotrix .main-col,
+body.theme-kyotrix .app-main-row,
+body.theme-kyotrix .content-area {
+  background: transparent;
 }
 
 body.theme-kyotrix .sidebar {
