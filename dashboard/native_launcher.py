@@ -84,8 +84,11 @@ class DesktopBridge:
             exe_dir.parent,
             exe_dir.parent.parent,
             Path(r"C:\Users\arhan\Documents\Victusd\Dc Bot"),
+            Path(r"C:\Users\arhan\Documents\kyotrix"),
         ]
         seen = set()
+        bots = []
+        seen_urls = set()
         for folder in candidates:
             try:
                 folder = folder.resolve()
@@ -108,15 +111,25 @@ class DesktopBridge:
                 host = env_map.get("DASHBOARD_HOST", "127.0.0.1")
                 if not host or host == "0.0.0.0":
                     host = "127.0.0.1"
-                port = env_map.get("DASHBOARD_PORT", "3847") or "3847"
-                return {
+                is_kyotrix = "kyotrix" in str(folder).lower() or token.startswith("vct_kyo_")
+                default_port = "25636" if is_kyotrix else "3847"
+                port = env_map.get("DASHBOARD_PORT") or (env_map.get("PORT") if is_kyotrix else "") or default_port
+                url = f"http://{host}:{port}"
+                if url in seen_urls:
+                    continue
+                seen_urls.add(url)
+                bots.append({
                     "found": True,
-                    "url": f"http://{host}:{port}",
+                    "name": "Kyotrix Bot" if is_kyotrix else "Victus Cloud Bot",
+                    "botType": "kyotrix" if is_kyotrix else "victus",
+                    "url": url,
                     "token": token,
                     "sourceDir": str(folder),
-                }
+                })
 
-        return {"found": False}
+        if bots:
+            return {"found": True, "bots": bots, **bots[0]}
+        return {"found": False, "bots": []}
 
     def open_external(self, url: str) -> None:
         webbrowser.open(url)

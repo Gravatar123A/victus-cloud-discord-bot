@@ -690,6 +690,7 @@ async function connectToBot() {
       api('/api/logs', { signal: controller.signal }),
     ]);
     state.logs = logData.logs || [];
+    document.body.classList.remove('not-connected');
     applyBotTheme(health?.service || '', ov.bot?.tag || '', ov.bot?.id || '');
     setConnectionStatus(true, ov.gateway.pingMs, ov.bot.tag);
     renderOverview(ov);
@@ -699,6 +700,9 @@ async function connectToBot() {
     loadMembers().catch(() => {});
     loadDiscoverShelves().catch(() => {});
     setFeedback('connFeedback', `Connected to ${ov.bot.tag}!`);
+    if ($('view-connection').classList.contains('active')) {
+      switchView('overview');
+    }
   } catch (err) {
     setConnectionStatus(false);
     const msg =
@@ -1463,24 +1467,73 @@ async function initDashboardApp() {
     loadMembers().catch(() => {});
   });
 
-  $('autoDetectBtn').addEventListener('click', async () => {
+  async function scanAndShowBots(autoSingleConnect = false) {
     const detected = await window.victusDesktop.autoDetectBot();
-    if (detected?.found) {
-      $('connUrlInput').value = detected.url;
-      $('connTokenInput').value = detected.token;
-      setFeedback('connFeedback', `Detected local bot in ${detected.sourceDir}`);
+    const listEl = $('autoDetectList');
+    const bots = Array.isArray(detected?.bots) && detected.bots.length
+      ? detected.bots
+      : (detected?.found ? [detected] : []);
+
+    if (!bots.length) {
+      if (listEl) listEl.style.display = 'none';
+      setFeedback('connFeedback', 'No local bot token found. Start the bot first or paste your token.', true);
+      return;
+    }
+
+    // Probe live /api/health on each detected bot so user sees which ones are online
+    const enriched = await Promise.all(bots.map(async (b) => {
+      try {
+        const res = await fetch(`${b.url}/api/health`, { signal: AbortSignal.timeout(1600) });
+        const h = await res.json().catch(() => ({}));
+        return { ...b, online: res.ok && h.ok, botTag: h.botTag || b.name, pingMs: h.pingMs ?? 0 };
+      } catch {
+        return { ...b, online: false, botTag: b.name, pingMs: 0 };
+      }
+    }));
+
+    if (listEl) {
+      listEl.innerHTML = '';
+      listEl.style.display = 'grid';
+      for (const b of enriched) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'bot-pick-card';
+        card.innerHTML = `
+          <div class="bot-pick-meta">
+            <strong>${escapeHtml(b.name || 'Discord Bot')}</strong>
+            <span>${escapeHtml(b.botTag)} · ${escapeHtml(b.url.replace(/^https?:\/\//, ''))}</span>
+          </div>
+          <span class="bot-pick-pill ${b.online ? '' : 'offline'}">${b.online ? 'Online · Select' : 'Offline'}</span>
+        `;
+        card.addEventListener('click', async () => {
+          $('connUrlInput').value = b.url;
+          $('connTokenInput').value = b.token;
+          setFeedback('connFeedback', `Connecting to ${b.name}...`);
+          await connectToBot();
+        });
+        listEl.appendChild(card);
+      }
+    }
+
+    if (autoSingleConnect && enriched.length === 1 && enriched[0].online) {
+      $('connUrlInput').value = enriched[0].url;
+      $('connTokenInput').value = enriched[0].token;
       await connectToBot();
     } else {
-      setFeedback('connFeedback', 'No local bot token found. Start the bot first or paste your token.', true);
+      setFeedback('connFeedback', `Detected ${enriched.length} bot(s). Select one above to connect.`);
     }
-  });
+  }
+
+  $('autoDetectBtn').addEventListener('click', () => scanAndShowBots(false));
 
   $('connectBtn').addEventListener('click', connectToBot);
   $('disconnectBtn').addEventListener('click', () => {
     if (state.ws) try { state.ws.onclose = null; state.ws.close(); } catch {}
     state.ws = null;
     applyBotTheme('', '', '');
+    document.body.classList.add('not-connected');
     setConnectionStatus(false);
+    switchView('connection');
     setFeedback('connFeedback', 'Disconnected.');
   });
   $('toggleTokenVisBtn').addEventListener('click', () => {
@@ -1713,6 +1766,9 @@ async function initDashboardApp() {
     window.location.protocol.startsWith('http') &&
     window.location.hostname !== 'appassets.androidplatform.net';
 
+  document.body.classList.add('not-connected');
+  switchView('connection');
+
   if (saved?.url) {
     $('connUrlInput').value = saved.url;
   } else if (isHostedHttp) {
@@ -1720,16 +1776,9 @@ async function initDashboardApp() {
   }
   if (saved?.token) $('connTokenInput').value = saved.token;
 
-  if (!saved?.token && isDesktopReady) {
-    const detected = await window.victusDesktop.autoDetectBot();
-    if (detected?.found) {
-      $('connUrlInput').value = detected.url;
-      $('connTokenInput').value = detected.token;
-    }
+  if (isDesktopReady) {
+    await scanAndShowBots(false);
   }
-    if ($('connTokenInput').value.trim()) {
-      connectToBot().catch(() => {});
-    }
   } catch (initErr) {
     setFeedback('connFeedback', `Init error: ${initErr?.message || initErr}`, true);
   }

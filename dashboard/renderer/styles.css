@@ -2526,3 +2526,145 @@ body.theme-kyotrix .nav-item[data-view="ai"],
 body.theme-kyotrix .module-row[data-jump="servers"] {
   display: none;
 }
+
+/* Pre-Connection Gate Screen (neutral dark matte before a bot is connected) */
+body.not-connected .sidebar,
+body.not-connected .island-anchor,
+body.not-connected .guild-pill,
+body.not-connected .bottom-player-bar,
+body.not-connected #view-connection .categories-rail,
+body.not-connected #disconnectBtn {
+  display: none !important;
+}
+
+body.not-connected {
+  background: #0d0d11;
+  color: #ecebf2;
+}
+
+body.not-connected .app-shell {
+  background: #0d0d11;
+  border-color: #22212a;
+}
+
+body.not-connected .main-col {
+  background: #0d0d11;
+}
+
+body.not-connected .topbar {
+  background: #121218;
+  border-bottom-color: #22212a;
+}
+
+body.not-connected .content-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+}
+
+body.not-connected #view-connection.active {
+  width: 100%;
+  max-width: 780px;
+}
+
+body.not-connected #view-connection .card,
+body.not-connected #view-connection .lavender-card {
+  background: #14141b;
+  border-color: #252431;
+  color: #ecebf2;
+}
+
+body.not-connected #view-connection .input {
+  background: #0d0d12;
+  border-color: #2b2a38;
+  color: #ecebf2;
+}
+
+body.not-connected #view-connection .btn-primary {
+  background: #6d4c9e;
+  color: #ffffff;
+}
+
+body.not-connected #view-connection .btn-secondary {
+  background: #1d1c26;
+  border-color: #2f2e3d;
+  color: #dfdde8;
+}
+
+.connect-gate-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #1e1c28;
+  border: 1px solid #322f42;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.bot-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.bot-pick-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--vc-line);
+  background: rgba(124, 92, 186, 0.06);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
+}
+
+body.not-connected .bot-pick-card {
+  border-color: #2b2a38;
+  background: #181822;
+}
+
+.bot-pick-card:hover {
+  border-color: #7c5cba;
+  transform: translateY(-1px);
+}
+
+.bot-pick-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bot-pick-meta strong {
+  font-size: 14px;
+}
+
+.bot-pick-meta span {
+  font-size: 11.5px;
+  color: var(--vc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bot-pick-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(94, 158, 122, 0.16);
+  color: #6cc292;
+  white-space: nowrap;
+}
+
+.bot-pick-pill.offline {
+  background: rgba(184, 107, 119, 0.15);
+  color: #d68592;
+}

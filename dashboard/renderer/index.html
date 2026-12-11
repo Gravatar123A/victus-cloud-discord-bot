@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body class="not-connected">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <div class="app-shell">
     <div class="app-main-row">
@@ -779,11 +779,12 @@
                 <div class="card stack-16">
                   <div class="card-head">
                     <div class="identity-row">
-                      <img src="../assets/victus-logo.png" width="44" height="44" alt="Victus" class="brand-img" />
-                      <div><h2>Bridge Connection</h2><p class="muted-label">Connect this desktop dashboard to your local or VPS Discord bot.</p></div>
+                      <div class="connect-gate-badge">⚡</div>
+                      <div><h2>Connect a Bot</h2><p class="muted-label">Select an auto-detected bot below or enter your Bridge URL &amp; API Token.</p></div>
                     </div>
                     <button class="btn btn-danger btn-sm" id="disconnectBtn">Disconnect</button>
                   </div>
+                  <div id="autoDetectList" class="bot-picker-grid" style="display:none;"></div>
                   <div class="two-col-fields">
                     <label class="field"><span>Bridge Endpoint URL</span><input id="connUrlInput" class="input mono" type="text" value="http://127.0.0.1:3847" /></label>
                     <label class="field"><span>Dashboard Bearer Token</span><input id="connTokenInput" class="input mono" type="password" placeholder="vct_dash_..." /></label>
