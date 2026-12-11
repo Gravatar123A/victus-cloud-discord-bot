@@ -118,6 +118,34 @@ async function api(path, options = {}) {
   return data;
 }
 
+function applyBotTheme(serviceName = '', botTag = '', botId = '') {
+  const isKyotrix =
+    serviceName === 'kyotrix-bot-dashboard-bridge' ||
+    /kyotrix/i.test(String(botTag || '')) ||
+    String(botId || '') === '1580956367219593446';
+
+  document.body.classList.toggle('theme-kyotrix', isKyotrix);
+
+  const logoImg = $('brandLogoImg');
+  const kyotrixBadge = $('brandLogoKyotrix');
+  const brandName = $('brandNameText');
+  const ovTitle = $('overviewTitle');
+  const ovSub = $('overviewSubtitle');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  if (logoImg) logoImg.style.display = isKyotrix ? 'none' : '';
+  if (kyotrixBadge) kyotrixBadge.style.display = isKyotrix ? 'inline-flex' : 'none';
+  if (brandName) brandName.textContent = isKyotrix ? 'Kyotrix Bot' : 'Victus Cloud';
+  if (ovTitle) ovTitle.textContent = isKyotrix ? 'Kyotrix Cyber Center' : 'Bot Command Center';
+  if (ovSub) {
+    ovSub.textContent = isKyotrix
+      ? 'Control Kyotrix Shoukaku audio, MongoDB moderation, antinuke, tickets, and server automation.'
+      : 'Control Discord music, servers, polls, giveaways, moderation, and Victus AI from one place.';
+  }
+  if (metaTheme) metaTheme.setAttribute('content', isKyotrix ? '#0B0D14' : '#FFFFFF');
+  document.title = isKyotrix ? 'Kyotrix Bot — Cyber Command Center' : 'Victus Cloud — Bot Command Center';
+}
+
 function setConnectionStatus(connected, pingMs = 0, botTag = 'Victus Bot') {
   state.connected = connected;
   $('sidebarBotTag').textContent = connected ? botTag : 'Victus Bot';
@@ -126,6 +154,7 @@ function setConnectionStatus(connected, pingMs = 0, botTag = 'Victus Bot') {
   const hp = $('healthPill');
   hp.classList.toggle('online', connected);
   $('healthPillText').textContent = connected ? `Connected · ${pingMs}ms` : 'Offline';
+  if (!connected) applyBotTheme('', '', '');
 }
 
 function isLiked(track) {
@@ -609,10 +638,14 @@ async function connectToBot() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const ov = await api('/api/overview', { signal: controller.signal });
-    const gData = await api('/api/guilds', { signal: controller.signal });
-    const logData = await api('/api/logs', { signal: controller.signal });
+    const [health, ov, gData, logData] = await Promise.all([
+      api('/api/health', { signal: controller.signal }).catch(() => ({})),
+      api('/api/overview', { signal: controller.signal }),
+      api('/api/guilds', { signal: controller.signal }),
+      api('/api/logs', { signal: controller.signal }),
+    ]);
     state.logs = logData.logs || [];
+    applyBotTheme(health?.service || '', ov.bot?.tag || '', ov.bot?.id || '');
     setConnectionStatus(true, ov.gateway.pingMs, ov.bot.tag);
     renderOverview(ov);
     populateGuilds(gData.guilds || []);

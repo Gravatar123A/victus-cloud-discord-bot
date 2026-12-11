@@ -21,8 +21,9 @@
       <!-- Left Sidebar (Pale Lavender #F5F1FF) -->
       <aside class="sidebar" id="appSidebar">
         <div class="brand-row pywebview-drag-region">
-          <img src="../assets/victus-logo.png" width="28" height="28" alt="Victus Cloud" class="brand-img" />
-          <span class="brand-name">Victus Cloud</span>
+          <img id="brandLogoImg" src="../assets/victus-logo.png" width="28" height="28" alt="Victus Cloud" class="brand-img" />
+          <span id="brandLogoKyotrix" class="brand-kyotrix-badge" aria-hidden="true" style="display:none;">K</span>
+          <span id="brandNameText" class="brand-name">Victus Cloud</span>
         </div>
 
         <div class="quick-search-wrap">
@@ -174,8 +175,8 @@
           <section class="view active" id="view-overview">
             <div class="page-head">
               <div>
-                <h1>Bot Command Center</h1>
-                <p>Control Discord music, servers, polls, giveaways, moderation, and Victus AI from one place.</p>
+                <h1 id="overviewTitle">Bot Command Center</h1>
+                <p id="overviewSubtitle">Control Discord music, servers, polls, giveaways, moderation, and Victus AI from one place.</p>
               </div>
               <div class="row-actions">
                 <button class="btn btn-secondary" id="syncCommandsBtn">Sync Commands</button>

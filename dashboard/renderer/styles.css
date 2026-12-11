@@ -1977,7 +1977,7 @@ body.is-web #autoDetectBtn {
   display: block;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .mobile-menu-btn {
     display: inline-flex;
   }
@@ -1998,10 +1998,45 @@ body.is-web #autoDetectBtn {
   }
 
   .topbar {
-    padding: 0 12px;
-    gap: 8px;
+    padding: 0 16px;
+    gap: 10px;
   }
 
+  .content-area {
+    padding: 20px 20px 32px;
+  }
+
+  .lavender-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+
+  .quick-picks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col-overview,
+  .music-hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bp-left {
+    width: 210px;
+  }
+
+  .bp-right {
+    width: 205px;
+  }
+
+  .nav-item,
+  .btn,
+  .input,
+  .guild-select {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 720px) {
   .breadcrumb {
     display: none;
   }
@@ -2016,7 +2051,8 @@ body.is-web #autoDetectBtn {
   .two-col-fields,
   .music-hero-grid,
   .lb-overview-grid,
-  .toggle-grid {
+  .toggle-grid,
+  .quick-picks-grid {
     grid-template-columns: 1fr !important;
   }
 
@@ -2038,10 +2074,6 @@ body.is-web #autoDetectBtn {
     flex: 1;
     min-width: 135px;
     width: auto;
-  }
-
-  .quick-picks-grid {
-    grid-template-columns: 1fr;
   }
 
   .fs-body {
@@ -2071,6 +2103,11 @@ body.is-web #autoDetectBtn {
 }
 
 @media (max-width: 600px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
   .guild-pill .muted-label {
     display: none;
   }
@@ -2078,6 +2115,7 @@ body.is-web #autoDetectBtn {
   .guild-select {
     max-width: 112px;
     font-size: 12px;
+    min-height: 36px;
   }
 
   .island-pill-title {
@@ -2121,4 +2159,145 @@ body.is-web #autoDetectBtn {
   .fs-lyric-line {
     font-size: 19px;
   }
+}
+
+/* ── Kyotrix Cyber-Obsidian Theme (Auto-applied when connected to Kyotrix) ─── */
+.brand-kyotrix-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  color: #0b0d14;
+  font-weight: 800;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+}
+
+body.theme-kyotrix {
+  --vc-paper: #0b0d14;
+  --vc-lavender: #121624;
+  --vc-ink: #f1f5f9;
+  --vc-purple: #22d3ee;
+  --vc-purple-hover: #06b6d4;
+  --vc-yellow: #818cf8;
+  --vc-yellow-hover: #6366f1;
+  --vc-line: #1f273d;
+  --vc-muted: #94a3b8;
+  --vc-healthy: #34d399;
+  --vc-healthy-bg: rgba(16, 185, 129, 0.14);
+  --vc-danger: #fb7185;
+  --vc-danger-line: rgba(244, 63, 94, 0.36);
+  --vc-danger-bg: rgba(244, 63, 94, 0.12);
+}
+
+body.theme-kyotrix .app-shell {
+  border-color: #1f273d;
+  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 45%), #0b0d14;
+}
+
+body.theme-kyotrix .sidebar {
+  background: linear-gradient(180deg, #121624 0%, #0e121e 100%);
+  border-right-color: #1f273d;
+}
+
+body.theme-kyotrix .quick-search-wrap,
+body.theme-kyotrix .sidebar-status,
+body.theme-kyotrix .guild-pill,
+body.theme-kyotrix .health-pill,
+body.theme-kyotrix .mobile-menu-btn {
+  background: #161b2c;
+  border-color: #252f4a;
+  color: #f1f5f9;
+}
+
+body.theme-kyotrix .nav-item {
+  border-radius: 10px;
+  color: #cbd5e1;
+}
+
+body.theme-kyotrix .nav-item:hover {
+  background: rgba(34, 211, 238, 0.08);
+  color: #f8fafc;
+}
+
+body.theme-kyotrix .nav-item.active {
+  background: rgba(34, 211, 238, 0.14);
+  color: #22d3ee;
+  border-left: 3px solid #22d3ee;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
+}
+
+body.theme-kyotrix .topbar {
+  background: rgba(11, 13, 20, 0.9);
+  border-bottom-color: #1f273d;
+}
+
+body.theme-kyotrix .card,
+body.theme-kyotrix .stat-card,
+body.theme-kyotrix .module-item,
+body.theme-kyotrix .toggle-card,
+body.theme-kyotrix .modal-card,
+body.theme-kyotrix .quick-pick-card,
+body.theme-kyotrix .queue-item {
+  background: #121624;
+  border-color: #1f273d;
+  border-radius: 12px;
+}
+
+body.theme-kyotrix .stat-card {
+  border-top: 2px solid #22d3ee;
+}
+
+body.theme-kyotrix .lavender-band {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.07), rgba(99, 102, 241, 0.09));
+  border-color: #252f4a;
+  border-radius: 14px;
+}
+
+body.theme-kyotrix .btn {
+  border-radius: 10px;
+}
+
+body.theme-kyotrix .btn-primary {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  color: #090d16;
+  font-weight: 700;
+}
+
+body.theme-kyotrix .btn-yellow {
+  background: linear-gradient(135deg, #818cf8, #6366f1);
+  color: #ffffff;
+}
+
+body.theme-kyotrix .btn-secondary {
+  background: #161b2c;
+  border-color: #283352;
+  color: #e2e8f0;
+}
+
+body.theme-kyotrix .input,
+body.theme-kyotrix .guild-select {
+  background: #0e121e;
+  border-color: #252f4a;
+  color: #f1f5f9;
+  border-radius: 10px;
+}
+
+body.theme-kyotrix .bottom-player-bar {
+  background: rgba(14, 18, 30, 0.95);
+  border-top-color: #1f273d;
+}
+
+body.theme-kyotrix .bp-play-btn {
+  background: #22d3ee;
+  color: #090d16;
+}
+
+body.theme-kyotrix .bp-range::-webkit-slider-thumb,
+body.theme-kyotrix .bp-vol::-webkit-slider-thumb {
+  background: #22d3ee;
 }
