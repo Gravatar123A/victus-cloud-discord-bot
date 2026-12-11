@@ -2318,3 +2318,81 @@ body.theme-kyotrix .bp-range::-webkit-slider-thumb,
 body.theme-kyotrix .bp-vol::-webkit-slider-thumb {
   background: #9b80cf;
 }
+
+body.theme-kyotrix .dynamic-island-pill {
+  background: #171421;
+  color: #efeaf8;
+  border: 1px solid rgba(155, 128, 207, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-kyotrix .dynamic-island-pill:hover {
+  border-color: rgba(155, 128, 207, 0.48);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-kyotrix .island-art-dot {
+  background: #2d2246;
+  color: #e4dbf7;
+}
+
+body.theme-kyotrix .dynamic-island-expanded {
+  background: #14121d;
+  color: #efeaf8;
+  border: 1px solid rgba(155, 128, 207, 0.24);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+body.theme-kyotrix .bot-profile-card {
+  background: rgba(24, 20, 34, 0.85);
+  border-color: rgba(155, 128, 207, 0.18);
+  color: #efeaf8;
+}
+
+body.theme-kyotrix .bot-profile-card:hover {
+  background: rgba(33, 27, 48, 0.92);
+  border-color: rgba(155, 128, 207, 0.34);
+}
+
+body.theme-kyotrix .module-row {
+  background: rgba(25, 21, 36, 0.72);
+  border-color: rgba(155, 128, 207, 0.14);
+  color: #efeaf8;
+}
+
+body.theme-kyotrix .module-row:hover {
+  background: rgba(34, 28, 50, 0.9);
+  border-color: rgba(155, 128, 207, 0.32);
+}
+
+body.theme-kyotrix .module-ico {
+  background: #251d36;
+  border: 1px solid rgba(155, 128, 207, 0.24);
+  color: #e4dbf7;
+}
+
+body.theme-kyotrix .link-purple {
+  color: #a98fe0;
+}
+
+body.theme-kyotrix .log-box {
+  background: #0b0910;
+  border-color: rgba(155, 128, 207, 0.16);
+  color: #d8d1e8;
+}
+
+body.theme-kyotrix .kbd-chip,
+body.theme-kyotrix .win-btn,
+body.theme-kyotrix .bp-icon-btn {
+  color: #b7aed0;
+}
+
+body.theme-kyotrix .kbd-chip {
+  background: rgba(155, 128, 207, 0.14);
+  border-color: rgba(155, 128, 207, 0.22);
+}
+
+body.theme-kyotrix select option {
+  background: #141319;
+  color: #efeaf8;
+}

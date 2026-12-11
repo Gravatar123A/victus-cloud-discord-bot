@@ -128,6 +128,8 @@ function applyBotTheme(serviceName = '', botTag = '', botId = '') {
 
   const logoImg = $('brandLogoImg');
   const kyotrixBadge = $('brandLogoKyotrix');
+  const sideImg = $('sidebarBotAvatar');
+  const sideKyotrix = $('sidebarKyotrixAvatar');
   const brandName = $('brandNameText');
   const ovTitle = $('overviewTitle');
   const ovSub = $('overviewSubtitle');
@@ -135,6 +137,8 @@ function applyBotTheme(serviceName = '', botTag = '', botId = '') {
 
   if (logoImg) logoImg.style.display = isKyotrix ? 'none' : '';
   if (kyotrixBadge) kyotrixBadge.style.display = isKyotrix ? 'inline-flex' : 'none';
+  if (sideImg) sideImg.style.display = isKyotrix ? 'none' : '';
+  if (sideKyotrix) sideKyotrix.style.display = isKyotrix ? 'inline-flex' : 'none';
   if (brandName) brandName.textContent = isKyotrix ? 'Kyotrix Bot' : 'Victus Cloud';
   if (ovTitle) ovTitle.textContent = isKyotrix ? 'Kyotrix Command Center' : 'Bot Command Center';
   if (ovSub) {
