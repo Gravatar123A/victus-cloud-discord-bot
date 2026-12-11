@@ -503,11 +503,11 @@ function renderOverview(ov) {
   $('kpiPing').textContent = `${ov.gateway.pingMs} ms`;
   $('kpiBotSub').textContent = state.url.replace(/^https?:\/\//, '');
 
-  $('aiMetaLine').textContent = `AI Enabled: ${ov.integrations.aiEnabled ? 'Yes' : 'No'} · Model: ${ov.integrations.aiModel} · Provider: ${ov.integrations.aiProvider}`;
-  $('econXpMsg').textContent = String(ov.economy.xpPerMessage);
-  $('econXpVoice').textContent = String(ov.economy.xpPerVoiceMinute);
-  $('econCoinsLvl').textContent = String(ov.economy.coinsPerLevel);
-  $('econRep').textContent = ov.economy.reputationEnabled ? 'Enabled' : 'Disabled';
+  $('aiMetaLine').textContent = `AI Enabled: ${ov.integrations?.aiEnabled ? 'Yes' : 'No'} · Model: ${ov.integrations?.aiModel || 'None'} · Provider: ${ov.integrations?.aiProvider || '—'}`;
+  $('econXpMsg').textContent = String(ov.economy?.xpPerMessage ?? 15);
+  $('econXpVoice').textContent = String(ov.economy?.xpPerVoiceMinute ?? 10);
+  $('econCoinsLvl').textContent = String(ov.economy?.coinsPerLevel ?? 100);
+  $('econRep').textContent = ov.economy?.reputationEnabled ? 'Enabled' : 'Disabled';
 
   syncPlayerWidgets();
   if ($('view-music').classList.contains('active')) {
