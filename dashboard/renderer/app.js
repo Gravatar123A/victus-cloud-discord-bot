@@ -136,14 +136,14 @@ function applyBotTheme(serviceName = '', botTag = '', botId = '') {
   if (logoImg) logoImg.style.display = isKyotrix ? 'none' : '';
   if (kyotrixBadge) kyotrixBadge.style.display = isKyotrix ? 'inline-flex' : 'none';
   if (brandName) brandName.textContent = isKyotrix ? 'Kyotrix Bot' : 'Victus Cloud';
-  if (ovTitle) ovTitle.textContent = isKyotrix ? 'Kyotrix Cyber Center' : 'Bot Command Center';
+  if (ovTitle) ovTitle.textContent = isKyotrix ? 'Kyotrix Command Center' : 'Bot Command Center';
   if (ovSub) {
     ovSub.textContent = isKyotrix
       ? 'Control Kyotrix Shoukaku audio, MongoDB moderation, antinuke, tickets, and server automation.'
       : 'Control Discord music, servers, polls, giveaways, moderation, and Victus AI from one place.';
   }
-  if (metaTheme) metaTheme.setAttribute('content', isKyotrix ? '#0B0D14' : '#FFFFFF');
-  document.title = isKyotrix ? 'Kyotrix Bot — Cyber Command Center' : 'Victus Cloud — Bot Command Center';
+  if (metaTheme) metaTheme.setAttribute('content', isKyotrix ? '#0E0E11' : '#FFFFFF');
+  document.title = isKyotrix ? 'Kyotrix Bot — Command Center' : 'Victus Cloud — Bot Command Center';
 }
 
 function setConnectionStatus(connected, pingMs = 0, botTag = 'Victus Bot') {
