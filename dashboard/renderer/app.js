@@ -158,7 +158,6 @@ function setConnectionStatus(connected, pingMs = 0, botTag = 'Victus Bot') {
   const hp = $('healthPill');
   hp.classList.toggle('online', connected);
   $('healthPillText').textContent = connected ? `Connected · ${pingMs}ms` : 'Offline';
-  if (!connected) applyBotTheme('', '', '');
 }
 
 function isLiked(track) {
@@ -708,7 +707,11 @@ async function connectToBot() {
 
 function openWebSocket() {
   if (state.ws) {
-    try { state.ws.close(); } catch {}
+    try {
+      state.ws.onclose = null;
+      state.ws.onerror = null;
+      state.ws.close();
+    } catch {}
     state.ws = null;
   }
   const wsUrl = state.url.replace(/^http/i, 'ws').replace(/\/+$/, '') + `/ws?token=${encodeURIComponent(state.token)}`;
@@ -735,6 +738,7 @@ function openWebSocket() {
   };
 
   ws.onclose = () => {
+    if (state.ws !== ws) return;
     if (state.connected) setConnectionStatus(false);
   };
 }
@@ -1467,7 +1471,9 @@ async function initDashboardApp() {
 
   $('connectBtn').addEventListener('click', connectToBot);
   $('disconnectBtn').addEventListener('click', () => {
-    if (state.ws) try { state.ws.close(); } catch {}
+    if (state.ws) try { state.ws.onclose = null; state.ws.close(); } catch {}
+    state.ws = null;
+    applyBotTheme('', '', '');
     setConnectionStatus(false);
     setFeedback('connFeedback', 'Disconnected.');
   });
