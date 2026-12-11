@@ -2103,7 +2103,7 @@ function renderTicketsConfig(data) {
     const isEnabled = c.enabled !== false && c.is_enabled !== false;
     row.innerHTML = `
       <div class="track-meta">
-        <strong>${escapeHtml(c.emoji || '🎫')} ${escapeHtml(c.name)}</strong>
+        <strong>${escapeHtml(c.emoji || '▤')} ${escapeHtml(c.name)}</strong>
         <span>${escapeHtml(c.description || '')} · ${!isEnabled ? 'Disabled' : 'Active'}</span>
       </div>
       <div class="row-actions">
@@ -2159,7 +2159,7 @@ async function addTicketCategory() {
       body: JSON.stringify({
         action: 'create',
         name,
-        emoji: $('tkCatEmojiInput').value.trim() || '🎫',
+        emoji: $('tkCatEmojiInput').value.trim() || '▤',
         description: $('tkCatDescInput').value.trim() || 'Support ticket category',
       }),
     });
