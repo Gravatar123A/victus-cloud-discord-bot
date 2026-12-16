@@ -33,6 +33,7 @@ import { hubBridgeService } from '../services/hubBridgeService.js';
 import { countingService } from '../services/countingService.js';
 import { gtnService } from '../services/gtnService.js';
 import { unscrambleService } from '../services/unscrambleService.js';
+import { compromisedAccountGuard } from '../services/compromisedAccountGuard.js';
 import { aiConversationMemory } from '../services/aiConversationMemory.js';
 import { victusAiConfigured } from '../services/victusAiCompletion.js';
 import { getAiMemory, recordAiTurn } from '../services/victusAiContext.js';
@@ -257,6 +258,12 @@ export const messageCreateEvent: Event = {
         if (message.author.bot) return;
 
         if (message.inGuild()) {
+            const compromisedHandled = await compromisedAccountGuard.inspect(message).catch((error) => {
+                logger.error(`Compromised-account guard failed for ${message.id}:`, error);
+                return false;
+            });
+            if (compromisedHandled) return;
+
             const moderated = await automodService.inspectMessage(message).catch((error) => {
                 logger.debug(`Moderation inspection failed for ${message.id}: ${(error as Error).message}`);
                 return false;
