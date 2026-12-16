@@ -6,6 +6,7 @@ import { requireAdmin } from '../middleware/requireLinked.js';
 import { logger } from '../utils/logger.js';
 import { config } from '../config.js';
 import { levelSettings } from '../services/levelSettings.js';
+import { compromisedAccountGuard } from '../services/compromisedAccountGuard.js';
 
 export const configCommand: Command = {
     data: new SlashCommandBuilder()
@@ -118,6 +119,23 @@ export const configCommand: Command = {
         )
         .addSubcommand((sub) =>
             sub
+                .setName('compromised-channel')
+                .setDescription('Set the channel that triggers compromised-account softbans')
+                .addChannelOption((opt) =>
+                    opt
+                        .setName('channel')
+                        .setDescription('Restricted security channel; posting triggers a softban and 24-hour message deletion')
+                        .addChannelTypes(ChannelType.GuildText)
+                        .setRequired(true)
+                )
+        )
+        .addSubcommand((sub) =>
+            sub
+                .setName('compromised-disable')
+                .setDescription('Disable the compromised-account trigger channel')
+        )
+        .addSubcommand((sub) =>
+            sub
                 .setName('level-channel')
                 .setDescription('Set the channel where level-up and rank-up announcements are sent')
                 .addChannelOption((opt) =>
@@ -159,6 +177,7 @@ export const configCommand: Command = {
                 ];
 
                 const levelChannelId = await levelSettings.getChannelId(interaction.guildId);
+                const compromisedSettings = await compromisedAccountGuard.get(interaction.guildId);
                 const container = ComponentsV2.infoContainer(
                     'Bot Configuration',
                     `**Server:** ${interaction.guild?.name}\n\n` +
@@ -173,6 +192,7 @@ export const configCommand: Command = {
                     `**Default Ticket Category:** ${ticketParentCategoryId !== 'Not set' ? `\`${ticketParentCategoryId}\`` : '`Not set`'}\n` +
                     `**Ticket Transcripts:** ${archiveChannelId !== 'Not set' ? `<#${archiveChannelId}>` : '`Not set`'}\n` +
                     `**Level Announcements:** ${levelChannelId ? `<#${levelChannelId}>` : '`Not set`'}\n` +
+                    `**Compromised Account Trigger:** ${compromisedSettings.channelId ? `<#${compromisedSettings.channelId}>` : '`Disabled`'}\n` +
                     `**Ticket Staff Roles:** ${staffRoleIds.length ? staffRoleIds.map((roleId) => `<@&${roleId}>`).join(', ') : '`Not set`'}\n\n` +
                     `**Auto Register Commands:** ${config.bot.autoRegisterCommands ? '`Enabled`' : '`Disabled`'}`
                 );
@@ -317,6 +337,31 @@ export const configCommand: Command = {
                 if (!success) throw new Error('Database update failed');
                 await interaction.editReply({
                     components: [ComponentsV2.successContainer('Moderation Configuration Updated', `${label} is now <#${channel.id}>.`)],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
+                });
+                return;
+            }
+
+            if (subcommand === 'compromised-channel') {
+                const channel = interaction.options.getChannel('channel', true);
+                await compromisedAccountGuard.setChannel(interaction.guildId, channel.id);
+                await interaction.editReply({
+                    components: [ComponentsV2.successContainer(
+                        'Compromised-Account Trigger Enabled',
+                        `Messages posted in <#${channel.id}> will trigger a softban and deletion of that account\'s messages from the previous 24 hours. Restrict this channel so only trusted moderators can post.`
+                    )],
+                    flags: ComponentsV2.IS_COMPONENTS_V2,
+                });
+                return;
+            }
+
+            if (subcommand === 'compromised-disable') {
+                await compromisedAccountGuard.setChannel(interaction.guildId, null);
+                await interaction.editReply({
+                    components: [ComponentsV2.successContainer(
+                        'Compromised-Account Trigger Disabled',
+                        'The automatic compromised-account trigger channel has been disabled.'
+                    )],
                     flags: ComponentsV2.IS_COMPONENTS_V2,
                 });
                 return;
