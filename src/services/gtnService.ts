@@ -998,7 +998,9 @@ export class GtnService {
                 if (config.autoEnabled && config.channelId) {
                     const channel = guild.channels.cache.get(config.channelId) as GuildTextBasedChannel | undefined;
                     if (channel && channel.isTextBased()) {
-                        if (!this.activeGames.has(guild.id)) {
+                        // A periodic startup recovery pass may call init repeatedly.
+                        // Keep an already-running timer instead of postponing it each pass.
+                        if (!this.activeGames.has(guild.id) && !this.autoTimers.has(guild.id)) {
                             const now = Date.now();
                             const target = config.nextAutoGameAt || now;
                             const delayMs = Math.max(5000, target - now);
