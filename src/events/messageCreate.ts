@@ -33,6 +33,7 @@ import { hubBridgeService } from '../services/hubBridgeService.js';
 import { countingService } from '../services/countingService.js';
 import { gtnService } from '../services/gtnService.js';
 import { unscrambleService } from '../services/unscrambleService.js';
+import { compromisedAccountGuard } from '../services/compromisedAccountGuard.js';
 import { aiConversationMemory } from '../services/aiConversationMemory.js';
 import { victusAiConfigured } from '../services/victusAiCompletion.js';
 import { getAiMemory, recordAiTurn } from '../services/victusAiContext.js';
