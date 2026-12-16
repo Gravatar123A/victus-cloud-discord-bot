@@ -468,8 +468,17 @@ export const readyEvent: Event = {
         await hubBridgeService.start(client).catch((err) => logger.error('Failed to start hubBridgeService:', err));
 
         // Restore automated GTN & Unscramble game timers across all guilds
-        await gtnService.init(client).catch((err) => logger.error('Failed to init GTN service auto games:', err));
-        await unscrambleService.init(client).catch((err) => logger.error('Failed to init Unscramble service auto games:', err));
+        const restoreMinigames = async () => {
+            await gtnService.init(client).catch((err) => logger.error('Failed to restore GTN auto games:', err));
+            await unscrambleService.init(client).catch((err) => logger.error('Failed to restore Unscramble auto games:', err));
+        };
+        await restoreMinigames();
+        // Retry restoration periodically so temporary database/channel failures at
+        // startup do not permanently leave enabled minigames stopped.
+        const minigameRecoveryTimer = setInterval(() => {
+            void restoreMinigames();
+        }, 60_000);
+        minigameRecoveryTimer.unref?.();
 
         await processNotificationQueue(client);
         setInterval(() => {
