@@ -1,5 +1,5 @@
 import { isVictusStaffOrAdmin } from '../utils/staffAuth.js';
-import { ChatInputCommandInteraction, MessageFlags } from 'discord.js';
+import { MessageFlags, type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction } from 'discord.js';
 import { supabase } from '../services/supabase.js';
 import { ComponentsV2 } from '../embeds/componentsV2.js';
 import { config } from '../config.js';
@@ -77,7 +77,7 @@ export async function requireLinked(
  * Check if user is an admin
  */
 export async function requireAdmin(
-    interaction: ChatInputCommandInteraction
+    interaction: ChatInputCommandInteraction | ButtonInteraction | ModalSubmitInteraction | StringSelectMenuInteraction
 ): Promise<boolean> {
     const isAdmin = await isVictusStaffOrAdmin(interaction.user, interaction.client);
 
