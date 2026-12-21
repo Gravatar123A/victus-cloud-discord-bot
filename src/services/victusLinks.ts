@@ -1,6 +1,5 @@
 const OFFICIAL_HOSTS = new Set([
     'victuscloud.com',
-    'billing.victuscloud.com',
     'control.victuscloud.com',
     'drive.victuscloud.com',
     'status.victuscloud.com',
@@ -12,7 +11,7 @@ const OFFICIAL_HOSTS = new Set([
 const LINK_WITH_SCHEME = /https?:\/\/[^\s<>()\[\]{}]+/gi;
 const BARE_VICTUS_DOMAIN = /(?<![\w./@-])(?:[a-z0-9-]+\.)*(?:victorcloud|victuscloud)\.[a-z]{2,}(?:\.[a-z0-9-]+)*(?:\/[^\s<>()\[\]{}]+)?/gi;
 
-export const VICTUS_LINK_GUIDANCE = `When sharing Victus Cloud links, spell the domain exactly victuscloud.com (never victorcloud.com). Verified destinations: website https://victuscloud.com, pricing https://victuscloud.com/pricing, free hosting https://victuscloud.com/free, documentation https://victuscloud.com/documentation, staff tickets https://victuscloud.com/support/tickets, status https://victuscloud.com/status, billing https://billing.victuscloud.com, and control panel https://control.victuscloud.com. You may also cite an exact documentation URL supplied in the retrieved official docs. Do not invent any other Victus URL, path, or subdomain; if no verified link fits, name the destination without a link.`;
+export const VICTUS_LINK_GUIDANCE = `When sharing Victus Cloud links, spell the domain exactly victuscloud.com (never victorcloud.com). Verified destinations: website https://victuscloud.com, pricing https://victuscloud.com/pricing, free hosting https://victuscloud.com/free, documentation https://victuscloud.com/documentation, staff tickets https://victuscloud.com/support/tickets, status https://victuscloud.com/status, billing https://control.victuscloud.com/billing, and control panel https://control.victuscloud.com. You may also cite an exact documentation URL supplied in the retrieved official docs. Do not invent any other Victus URL, path, or subdomain; if no verified link fits, name the destination without a link.`;
 
 function normalizeLink(raw: string): string {
     const suffix = raw.match(/[.,!?;:]+$/)?.[0] || '';

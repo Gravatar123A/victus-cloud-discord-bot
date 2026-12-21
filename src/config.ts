@@ -301,7 +301,7 @@ export const config = {
         website: 'https://victuscloud.com',
         botDocs: 'https://victuscloud.com/bot',
         free: 'https://victuscloud.com/free',
-        billing: 'https://billing.victuscloud.com',
+        billing: 'https://control.victuscloud.com/billing',
         panel: 'https://control.victuscloud.com',
     },
 
