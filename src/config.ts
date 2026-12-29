@@ -252,9 +252,9 @@ export const config = {
             qualifyDays: parseInt(process.env.INVITE_QUALIFY_DAYS || '3', 10),
             minAccountAgeDays: parseInt(process.env.INVITE_MIN_ACCOUNT_AGE_DAYS || '30', 10),
             dailyCap: parseInt(process.env.INVITE_DAILY_CAP || '10', 10),
-            requireAvatar: process.env.INVITE_REQUIRE_AVATAR !== 'false',
-            requireBio: process.env.INVITE_REQUIRE_BIO !== 'false',
-            strictUsername: process.env.INVITE_STRICT_USERNAME !== 'false',
+            requireAvatar: process.env.INVITE_REQUIRE_AVATAR === 'true',
+            requireBio: process.env.INVITE_REQUIRE_BIO === 'true',
+            strictUsername: process.env.INVITE_STRICT_USERNAME === 'true',
         },
 
         // Discord link reward (join + /link) — granted once per linked account.

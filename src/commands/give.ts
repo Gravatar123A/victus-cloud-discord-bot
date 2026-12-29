@@ -89,8 +89,20 @@ async function resolveTarget(
         } as any;
     }
 
-    // Check if this Discord user is linked
-    const linked = await supabase.getLinkedAccount(discordId).catch(() => null);
+    // Check if this Discord user is linked. Distinguish a real "no link" from a
+    // database outage — collapsing the two is what made the credential outage
+    // look like every user being unlinked.
+    const lookup = await supabase.lookupLinkedAccount(discordId).catch(
+        () => ({ status: 'unavailable' as const })
+    );
+    if (lookup.status === 'unavailable') {
+        return {
+            error: `Couldn't check whether <@${discordId}> is linked because the Victus database is unreachable right now. Try again in a moment.`,
+            discordId,
+            label: `<@${discordId}> (lookup unavailable)`,
+        } as any;
+    }
+    const linked = lookup.status === 'linked' ? lookup.account : null;
     if (!linked?.user_id) {
         return {
             error: `Discord user <@${discordId}> has not linked their Victus Cloud account. They need to run \`/link\` first before they can receive coins.`,
