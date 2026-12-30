@@ -15,6 +15,7 @@ import { sendAuditLog, sendNotificationDM } from '../utils/auditing.js';
 import type { Event } from '../types/index.js';
 import { registerApplicationCommands } from '../utils/registerCommands.js';
 import { startUptimeHeartbeat } from '../services/uptimeHeartbeat.js';
+import { startStatusAlerts } from '../services/statusAlerts.js';
 import { startDashboardServer } from '../services/dashboardServer.js';
 import { startGiveawayScheduler } from '../commands/giveaway.js';
 import { updateServerStats } from '../commands/serverstats.js';
@@ -284,6 +285,7 @@ export const readyEvent: Event = {
         logger.info(`Serving ${client.guilds.cache.size} guilds`);
         await startDashboardServer(client);
         startTicketRetention(client);
+        startStatusAlerts(client);
 
         const ticketGuildId = config.bot.supportGuildId || config.discord.guildId;
         if (ticketGuildId) {

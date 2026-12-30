@@ -2,14 +2,15 @@ import { SlashCommandBuilder, ActionRowBuilder, StringSelectMenuBuilder, StringS
 import { discoveryService } from '../services/discoveryService.js';
 import { DiscoveryEmbeds } from '../embeds/discoveryEmbeds.js';
 import { ComponentsV2 } from '../embeds/componentsV2.js';
+import { serviceStatusFeed, statusEmbeds } from '../services/serviceStatus.js';
 export const statusCommand = {
     data: new SlashCommandBuilder()
         .setName('status')
-        .setDescription('Look up live telemetry, player count, and IP for a Minecraft server')
+        .setDescription('Check Victus service health, or look up a public Minecraft server')
         .addStringOption((opt) => opt
         .setName('server')
-        .setDescription('Server name, backend ID, or connect hostname')
-        .setRequired(true)
+        .setDescription('Optional Minecraft server name, backend ID, or hostname')
+        .setRequired(false)
         .setAutocomplete(true))
         .addBooleanOption((opt) => opt.setName('ephemeral').setDescription('Make the response visible only to you (default: false)')),
     cooldown: 3,
@@ -19,8 +20,18 @@ export const statusCommand = {
         await interaction.respond(choices);
     },
     async execute(interaction) {
-        const query = interaction.options.getString('server', true).trim();
+        const query = interaction.options.getString('server')?.trim();
         const isEphemeral = interaction.options.getBoolean('ephemeral') ?? false;
+        if (!query) {
+            await interaction.deferReply(isEphemeral ? { flags: MessageFlags.Ephemeral } : {});
+            const snapshot = await serviceStatusFeed.get().catch(() => null);
+            const pages = statusEmbeds(snapshot);
+            await interaction.editReply({ embeds: [pages[0]], allowedMentions: { parse: [] } });
+            for (const page of pages.slice(1)) {
+                await interaction.followUp({ embeds: [page], allowedMentions: { parse: [] }, ...(isEphemeral ? { flags: MessageFlags.Ephemeral } : {}) });
+            }
+            return;
+        }
         const flags = ComponentsV2.IS_COMPONENTS_V2 | (isEphemeral ? MessageFlags.Ephemeral : 0);
         await interaction.deferReply({ flags });
         const { exact, matches } = await discoveryService.getServer(query);

@@ -13,6 +13,7 @@ import { NotificationTemplates } from '../embeds/notificationTemplates.js';
 import { sendAuditLog, sendNotificationDM } from '../utils/auditing.js';
 import { registerApplicationCommands } from '../utils/registerCommands.js';
 import { startUptimeHeartbeat } from '../services/uptimeHeartbeat.js';
+import { startStatusAlerts } from '../services/statusAlerts.js';
 import { startDashboardServer } from '../services/dashboardServer.js';
 import { startGiveawayScheduler } from '../commands/giveaway.js';
 import { updateServerStats } from '../commands/serverstats.js';
@@ -250,6 +251,7 @@ export const readyEvent = {
         logger.info(`Serving ${client.guilds.cache.size} guilds`);
         await startDashboardServer(client);
         startTicketRetention(client);
+        startStatusAlerts(client);
         const ticketGuildId = config.bot.supportGuildId || config.discord.guildId;
         if (ticketGuildId) {
             setTimeout(() => {
@@ -408,8 +410,17 @@ export const readyEvent = {
         // Main Hub Minecraft <-> Discord Chat & Join/Leave Bridge
         await hubBridgeService.start(client).catch((err) => logger.error('Failed to start hubBridgeService:', err));
         // Restore automated GTN & Unscramble game timers across all guilds
-        await gtnService.init(client).catch((err) => logger.error('Failed to init GTN service auto games:', err));
-        await unscrambleService.init(client).catch((err) => logger.error('Failed to init Unscramble service auto games:', err));
+        const restoreMinigames = async () => {
+            await gtnService.init(client).catch((err) => logger.error('Failed to restore GTN auto games:', err));
+            await unscrambleService.init(client).catch((err) => logger.error('Failed to restore Unscramble auto games:', err));
+        };
+        await restoreMinigames();
+        // Retry restoration periodically so temporary database/channel failures at
+        // startup do not permanently leave enabled minigames stopped.
+        const minigameRecoveryTimer = setInterval(() => {
+            void restoreMinigames();
+        }, 60_000);
+        minigameRecoveryTimer.unref?.();
         await processNotificationQueue(client);
         setInterval(() => {
             processNotificationQueue(client).catch((error) => logger.error('DM queue interval failed:', error));

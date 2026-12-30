@@ -105,7 +105,7 @@ export const helpCommand: Command = {
             `### ⚙️ Quick Connection Details\n` +
             `› **Server Prefix:** \`${prefix}\`\n` +
             `› **Bot Prefix:** \`!\` / Mention prefix (e.g. <@${interaction.client.user?.id}>)\n` +
-            `› **Live Services:** Synced with [victuscloud.com](https://victuscloud.com)\n\n` +
+            `› **Live Services:** \`/status\` • Service health, or \`/status server:<name>\` for Minecraft.\n\n` +
             `Use the dropdown menu below to inspect specific modules.`;
 
         container.addTextDisplayComponents(ComponentsV2.text(body))
@@ -149,7 +149,7 @@ export const helpCommand: Command = {
                     `### ⚙️ Quick Connection Details\n` +
                     `› **Server Prefix:** \`${prefix}\`\n` +
                     `› **Bot Prefix:** \`!\` / Mention prefix\n` +
-                    `› **Live Services:** Synced with [victuscloud.com](https://victuscloud.com)\n\n` +
+                    `› **Live Services:** \`/status\` • Service health, or \`/status server:<name>\` for Minecraft.\n\n` +
                     `Use the dropdown menu below to inspect specific modules.`;
                 break;
 

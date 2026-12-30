@@ -14,6 +14,7 @@ services:
       - LOG_LEVEL=info
     volumes:
       - ./logs:/app/logs
+      - ./data:/app/data # durable incident deduplication across bot/container restarts
     deploy:
       resources:
         limits:
