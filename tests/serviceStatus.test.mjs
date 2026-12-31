@@ -29,10 +29,10 @@ test('public Kuma groups, UTC timestamps, distinct status and stale/missing stat
     ]);
     assert.equal(result.monitors[0].checkedAt,t-min);
     const embed = statusEmbeds(result)[0].toJSON();
-    assert.match(embed.description,/Operational: \*\*1\*\*/);
+    assert.match(embed.description,/\*\*1\*\* Operational/);
     assert.match(embed.fields[1].value,/Down/);
     assert.match(embed.fields[1].value,/Unknown \/ stale/);
-    assert.match(embed.footer.text,/unlisted individual nodes are not verified/);
+    assert.match(embed.footer.text,/unlisted individual nodes not separately verified/);
 });
 
 test('no invented healthy status on invalid or unavailable feed', () => {
@@ -263,4 +263,50 @@ test('actual command handler uses bare status embed and retains Minecraft server
         serviceStatusFeed.get=oldGet;
         discoveryService.getServer=oldLookup;
     }
+});
+
+
+test('public bot coverage excludes requested diagnostics and duplicate Drive while preserving the real panel check', () => {
+    const names = ['Main Website','Billing Portal','Game Control Panel','Victus Drive','Test Panel','Supabase Auth','Supabase REST API','Nextcloud Container','MariaDB (host)','Redis (host)','Discord Bot Heartbeat'];
+    const ids = [1,2,3,4,7,8,9,11,12,13,14];
+    const publicGroupList = [{name:'Panels',monitorList:names.map((name,i)=>({id:ids[i],name}))}];
+    const heartbeatList = Object.fromEntries(ids.map(id=>[id,data([4,7,8,9,11].includes(id)?0:1,[4,7,8,9,11].includes(id)?0:1)]));
+    const view = parseServiceStatus({publicGroupList},{heartbeatList},t);
+    assert.deepEqual(view.monitors.map(m=>m.id),['1','2','3','12','13','14']);
+    assert.equal(view.monitors.find(m=>m.id==='3').name,'Victus Panel');
+    assert.equal(view.monitors.find(m=>m.id==='3').health,'up');
+    const embed=statusEmbeds(view)[0].toJSON();
+    assert.equal(embed.color,0x8b5cf6);
+    assert.match(embed.description,/ALL MONITORED SERVICES OPERATIONAL/);
+    assert.match(embed.description,/\*\*6\/6\*\* reporting operational/);
+    assert.match(embed.description,/not a separate Drive feature check/);
+    assert.match(embed.description,/https:\/\/status.victuscloud.com\/status\/victus/);
+    assert.match(embed.fields[0].value,/Victus Panel\*\* · 🟢 Operational/);
+    assert.doesNotMatch(JSON.stringify(embed),/Test Panel|Supabase|Nextcloud Container|Game Control Panel|\*\*Victus Drive\*\*/);
+    // A real panel outage remains red and is never hidden behind Drive's result.
+    heartbeatList[3]=data(0,0);
+    const down=statusEmbeds(parseServiceStatus({publicGroupList},{heartbeatList},t))[0].toJSON();
+    assert.equal(down.color,0xed4245);
+    assert.match(down.description,/SERVICE DISRUPTION DETECTED/);
+    assert.match(down.fields[0].value,/Victus Panel\*\* · 🔴 Down/);
+    // A monitor ID reused for an unrelated real service is not hidden.
+    const reused = parseServiceStatus({publicGroupList:[{name:'Nodes',monitorList:[{id:4,name:'Singapore Node'}]}]},{heartbeatList:{4:data(0,0)}},t);
+    assert.equal(reused.monitors[0].health,'down');
+});
+
+test('excluded public monitor is not a false outage or recovery in shared incident state', async () => {
+    const f=fixture({staff:[A]});
+    const g={publicGroupList:[{name:'Panels',monitorList:[{id:3,name:'Game Control Panel'},{id:4,name:'Victus Drive'},{id:8,name:'Supabase Auth'}]}]};
+    const parsed=(at, panel, legacy, auth)=>parseServiceStatus(g,{heartbeatList:{3:[point(panel,at-2*min),point(panel,at-min)],4:[point(legacy,at-2*min),point(legacy,at-min)],8:[point(auth,at-2*min),point(auth,at-min)]}},at);
+    // Older persisted state might have tracked these monitors before this release.
+    f.state.value.monitors['4']={stable:'down',observedAt:t-min,lastAlertAt:t-min,incident:{id:'4:old',name:'Victus Drive',startedAt:t-min,notBefore:t-min,recipients:[A],attempted:[A],sent:[A]}};
+    await f.tick(parsed(t,1,1,1));
+    assert.equal(f.state.value.monitors['4'],undefined);
+    assert.equal(f.attempts.length,0);
+    await f.tick(parsed(t+min,1,0,0));
+    assert.equal(f.attempts.length,0);
+    await f.tick(parsed(t+2*min,0,0,0));
+    assert.equal(f.attempts.length,1);
+    assert.equal(f.attempts[0].notices[0].name,'Victus Panel');
+    assert.equal(f.attempts[0].notices.length,1);
 });
