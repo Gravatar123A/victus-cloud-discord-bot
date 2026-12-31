@@ -7,6 +7,18 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 function cleanName(v, fallback) {
     return typeof v === 'string' && v.trim() ? v.replace(/[\p{Cc}\p{Cf}]/gu, ' ').trim().slice(0, 100) : fallback;
 }
+// The dashboard and incident worker intentionally use the same public-facing
+// inventory. These retired/diagnostic names are excluded from both; the source
+// Kuma monitors and their history are not changed. Match names, not bare IDs,
+// so an ID re-used for a new service does not suppress a real outage.
+function isPublicBotMonitor(name) {
+    const normalized = name.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+    return !(/^test panel(?:\b|$)/.test(normalized) || /\bsupabase\b/.test(normalized) ||
+        /\bnext[ -]?cloud\b/.test(normalized) || normalized === 'victus drive');
+}
+function publicMonitorName(id, name) {
+    return id === '3' && name.trim().toLowerCase() === 'game control panel' ? 'Victus Panel' : name;
+}
 function heartbeatTime(v) {
     if (typeof v !== 'string')
         return null;
@@ -43,7 +55,8 @@ export function parseServiceStatus(groupsPayload, heartbeatPayload, now = Date.n
             if (!isObject(monitor) || !/^\d+$/.test(String(monitor.id)))
                 throw new Error('Invalid public monitor');
             const id = String(monitor.id);
-            if (seen.has(id))
+            const name = cleanName(monitor.name, 'Service ' + id);
+            if (!isPublicBotMonitor(name) || seen.has(id))
                 continue;
             seen.add(id);
             const raw = heartbeatPayload.heartbeatList[id];
@@ -63,7 +76,7 @@ export function parseServiceStatus(groupsPayload, heartbeatPayload, now = Date.n
             const health = fresh(latest) && !conflict && !malformed ? latest.health : 'unknown';
             monitors.push({
                 id,
-                name: cleanName(monitor.name, 'Service ' + id),
+                name: publicMonitorName(id, name),
                 group: groupName,
                 health,
                 checkedAt: latest?.time ?? null,
@@ -125,21 +138,46 @@ const HEALTH_LABEL = {
 export function safeServiceText(name) {
     return escapeMarkdown(name).replace(/@/g, '@\u200b');
 }
+const EMBED_TITLE = '◈  VICTUS CLOUD  •  LIVE STATUS';
+const COVERAGE_FOOTER = 'Official Uptime Kuma • Filtered public coverage • Drive feature and unlisted individual nodes not separately verified.';
+const GROUP_ICON = {
+    website: '🌐', panels: '🎛️', 'api & infra': '⚙️', bots: '🤖',
+};
+function groupHeading(group, total) {
+    const icon = GROUP_ICON[group.trim().toLowerCase()] || '◈';
+    return icon + '  ' + safeServiceText(group) + '  ·  ' + total + (total === 1 ? ' check' : ' checks');
+}
 export function statusEmbeds(snapshot) {
     if (!snapshot)
         return [new EmbedBuilder()
-                .setTitle('Victus Cloud • Service status')
+                .setTitle(EMBED_TITLE)
                 .setColor(0x737b8c)
-                .setDescription('⚪ **Monitoring feed unavailable.** Current service health cannot be verified; this is not evidence of a service outage.\n[Open live status page](' + STATUS_PAGE + ')')
+                .setDescription('╭─ ⚪ **STATUS UNKNOWN**\n' +
+                '╰─ Monitoring feed unavailable. Current service health cannot be verified; this is not evidence of a service outage.\n\n' +
+                '[↗ Open live status page](' + STATUS_PAGE + ')')
+                .setFooter({ text: COVERAGE_FOOTER })
                 .setTimestamp()];
     const counts = Object.fromEntries(Object.keys(HEALTH_LABEL).map(health => [health, snapshot.monitors.filter(m => m.health === health).length]));
-    const allUp = counts.up === snapshot.monitors.length;
-    const summary = Object.keys(HEALTH_LABEL).map(key => {
-        const health = key;
-        return counts[health] ? HEALTH_LABEL[health] + ': **' + counts[health] + '**' : '';
-    }).filter(Boolean).join('  •  ');
-    const description = (allUp ? 'All published monitors are reporting operational.' : 'One or more published monitors are not reporting operational.') +
-        '\n' + summary + '\n[Open live status page](' + STATUS_PAGE + ')';
+    const total = snapshot.monitors.length;
+    const allUp = total > 0 && counts.up === total;
+    const state = allUp ? '🟢 ALL MONITORED SERVICES OPERATIONAL' :
+        counts.down ? '🔴 SERVICE DISRUPTION DETECTED' :
+            counts.unknown === total ? '⚪ STATUS UNKNOWN' : '🟡 MONITORING ATTENTION';
+    const filled = total ? Math.floor(counts.up / total * 10) : 0;
+    const bar = '▰'.repeat(filled) + '▱'.repeat(10 - filled);
+    const summary = ['🟢 **' + counts.up + '** Operational', '🔴 **' + counts.down + '** Down'];
+    if (counts.pending)
+        summary.push('🟡 **' + counts.pending + '** Checking / degraded');
+    if (counts.maintenance)
+        summary.push('🛠️ **' + counts.maintenance + '** Maintenance');
+    if (counts.unknown)
+        summary.push('⚪ **' + counts.unknown + '** Unknown / stale');
+    const description = '╭─ **' + state + '**\n' +
+        '│ ' + bar + '  **' + counts.up + '/' + total + '** reporting operational\n' +
+        '╰─ ' + summary.join('  ·  ') + '\n\n' +
+        '◷  Snapshot <t:' + Math.floor(snapshot.fetchedAt / 1000) + ':R>  ·  **' + total + '** visible checks\n' +
+        '[↗ Open live status page](' + STATUS_PAGE + ')\n' +
+        'Drive is accessed through Victus Panel; this is not a separate Drive feature check.';
     const fields = [];
     const grouped = new Map();
     for (const monitor of snapshot.monitors) {
@@ -149,33 +187,37 @@ export function statusEmbeds(snapshot) {
     }
     for (const [group, monitors] of grouped) {
         let lines = [];
-        for (const monitor of monitors) {
+        const heading = groupHeading(group, monitors.length);
+        for (const [index, monitor] of monitors.entries()) {
             const checked = monitor.checkedAt === null ? 'no check' : '<t:' + Math.floor(monitor.checkedAt / 1000) + ':R>';
-            const line = '**' + safeServiceText(monitor.name) + '** · ' + HEALTH_LABEL[monitor.health] + ' · ' + checked;
+            const connector = index === monitors.length - 1 ? '╰─' : '├─';
+            const line = connector + ' **' + safeServiceText(monitor.name) + '** · ' + HEALTH_LABEL[monitor.health] + ' · ' + checked;
             if ([...lines, line].join('\n').length > 960) {
-                fields.push({ name: safeServiceText(group), value: lines.join('\n') });
+                fields.push({ name: heading, value: lines.join('\n') });
                 lines = [];
             }
             lines.push(line);
         }
         if (lines.length)
-            fields.push({ name: safeServiceText(group), value: lines.join('\n') });
+            fields.push({ name: heading, value: lines.join('\n') });
     }
     const pages = [];
-    const color = counts.down ? 0xed4245 : allUp ? 0x2eb67d : 0xf0b232;
+    // Victus brand violet for a healthy snapshot, red/amber/gray for outages,
+    // degraded conditions and unknown health. The text always states the status.
+    const color = counts.down ? 0xed4245 : allUp ? 0x8b5cf6 : counts.unknown === total ? 0x737b8c : 0xf0b232;
     // Discord limits combined embed text per message to 6,000 characters.
     // The command sends a separate follow-up per additional page.
-    let current = new EmbedBuilder().setTitle('Victus Cloud • Service status').setColor(color)
-        .setDescription(description)
-        .setFooter({ text: 'Uptime Kuma • Published monitors only; unlisted individual nodes are not verified.' })
+    let current = new EmbedBuilder().setTitle(EMBED_TITLE).setColor(color)
+        .setDescription(description).setFooter({ text: COVERAGE_FOOTER })
         .setTimestamp(snapshot.fetchedAt);
-    let size = description.length + 160;
+    let size = description.length + EMBED_TITLE.length + COVERAGE_FOOTER.length + 80;
     let count = 0;
     for (const field of fields) {
         if (count === 25 || size + field.name.length + field.value.length > 5200) {
             pages.push(current);
-            current = new EmbedBuilder().setTitle('Victus Cloud • Service status (continued)').setColor(color);
-            size = 80;
+            current = new EmbedBuilder().setTitle(EMBED_TITLE + '  (continued)').setColor(color)
+                .setFooter({ text: COVERAGE_FOOTER }).setTimestamp(snapshot.fetchedAt);
+            size = EMBED_TITLE.length + COVERAGE_FOOTER.length + 100;
             count = 0;
         }
         current.addFields(field);
